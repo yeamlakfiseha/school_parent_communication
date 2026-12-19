@@ -19,6 +19,12 @@ class ChildRecords {
     required this.checkIns,
   });
 
+  const ChildRecords.empty()
+    : attendance = const [],
+      grades = const [],
+      behaviorReports = const [],
+      checkIns = const [];
+
   factory ChildRecords.forStudent({
     required SchoolData data,
     required String studentId,

@@ -8,6 +8,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/widgets/parent_link_widgets.dart';
 import '../../school_data/domain/school_record.dart';
 import '../../school_data/presentation/school_data_provider.dart';
+import '../../school_data/presentation/school_data_state.dart';
 import '../../students/domain/student.dart';
 import '../../students/presentation/students_provider.dart';
 
@@ -16,8 +17,12 @@ class TeacherHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(schoolDataProvider);
-    final students = ref.watch(studentsProvider).asData?.value ?? const <Student>[];
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
+    final state = schoolData.requireValue;
+    final students =
+        ref.watch(studentsProvider).asData?.value ?? const <Student>[];
     final today = DateTime.now();
     final todayRecords = state.attendance
         .where(
@@ -111,7 +116,10 @@ class _StudentAttendanceRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(schoolDataProvider);
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
+    final state = schoolData.requireValue;
     final today = DateTime.now();
     final record = state.attendance
         .where(

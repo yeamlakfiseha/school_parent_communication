@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:parentlink/features/school_data/domain/school_record.dart';
 import 'package:parentlink/features/school_data/domain/school_repository.dart';
 
-import '../features/parent/domain/child_overview.dart';
-import '../features/parent/domain/child_records.dart';
+import 'package:parentlink/features/parent/domain/child_overview.dart';
+import 'package:parentlink/features/parent/domain/child_records.dart';
 
 SchoolData _data({
   List<AttendanceRecord> attendance = const [],

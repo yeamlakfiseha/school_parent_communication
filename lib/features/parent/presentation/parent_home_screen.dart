@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parentlink/core/widgets/parent_link_widgets.dart';
 import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
+import 'package:parentlink/features/school_data/presentation/school_data_state.dart';
 import 'package:parentlink/features/students/presentation/students_provider.dart';
 
 import 'parent_providers.dart';
@@ -20,10 +21,11 @@ class ParentHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
     final children = ref.watch(parentChildrenProvider);
-    final announcements = ref
-        .watch(schoolDataProvider)
-        .announcements
+    final announcements = schoolData.requireValue.announcements
         .take(2)
         .toList();
     final greeting = _greeting(ref.watch(nowProvider)());

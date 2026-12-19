@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parentlink/core/widgets/parent_link_widgets.dart';
 import 'package:parentlink/features/students/domain/student.dart';
 import 'package:parentlink/features/students/presentation/students_provider.dart';
+import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
+import 'package:parentlink/features/school_data/presentation/school_data_state.dart';
 
 import '../domain/child_overview.dart';
 import 'formatting.dart';
@@ -33,6 +35,9 @@ class ChildDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
     final children = ref.watch(parentChildrenProvider);
     return children.when(
       loading: () => const Center(child: CircularProgressIndicator()),
