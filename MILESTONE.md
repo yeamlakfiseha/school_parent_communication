@@ -1,57 +1,112 @@
-# Milestone 1 — group review draft
+# Milestone 1 — final review draft
 
-## Done
+## Delivered on `main`
 
-- Built role-aware `go_router` navigation across all 12 proposed destinations for the Parent, Teacher, School Leader, and App Administrator roles (`ChildDetailScreen` and `TermSummaryScreen` accept a `studentId` path parameter; `Messages` routes show a placeholder in PR #6 pending Surafel's PR #8 `lib/features/messaging/**`).
-- Added Freezed models for attendance, grades, behavior reports, check-in/out records, announcements, and schedule items (`lib/features/school_data/domain/school_record.dart`), alongside the existing Freezed `User` and `Student` models.
-- Added in-memory repositories behind domain interfaces (`SchoolRepository`, `StudentRepository`, `UsersRepository`, `AuthRepository`) and Riverpod state providers (`schoolDataProvider`, `studentsProvider`, `usersProvider`, `linkedChildrenProvider`, `authControllerProvider`).
-- Implemented the Milestone 1 walkthrough screens (`TeacherHomeScreen`, `ReportEntryScreen`, `QrScannerScreen`, `ParentHomeScreen`, `ChildDetailScreen`, `TermSummaryScreen`, `AnnouncementsScreen`, `SchoolOverviewScreen`, `PostAnnouncementScreen`, `AdminHomeScreen`, and `ManageUsersScreen`), built by Tamirat Petros on top of Yeamlak Fiseha's project foundation. Going forward, Yeamlak keeps the foundation (`auth`, `router`, `theme`) and Wakgari Eshetu takes ownership of the parent side (`lib/features/parent/**`), while Surafel Kassa owns messaging (`PR #8`).
-- Added unit and widget tests covering `schoolDataProvider`, `studentsProvider`, Parent and Teacher drawer navigation, Teacher attendance updates, and Teacher grade/behavior report submission.
-- Confirmed the existing `proposal` tag points to the proposal merge commit `7efb564e76c6699a401071f8199a3768104df454`.
+- Added role-aware navigation for all 12 destinations in `PROPOSAL.md` and the login flow.
+- Added Freezed models and in-memory data/repository providers for users, students, attendance, grades, behavior, check-in/out, announcements, schedule and messaging.
+- Merged PRs #1–#9 into `main` using merge commits. PR #9 adds Wakgari's parent home and child-detail work under `wakgari/`.
+- Added unit and widget tests under `test/` for school data, students, navigation, teacher workflows and messaging.
 
-## Not done or limited in this milestone
+## Incomplete or limited
 
-- Messaging screens and `ChatMessage` live in Surafel's PR `#8` (`feature/messaging`); PR `#6` leaves placeholder widgets on `/parent/messages` and `/teacher/messages` to avoid duplicate messaging implementations.
-- QR scanning is represented by a student-selection demo flow; it does not request camera access or read a real QR code.
-- The term summary is a template generated from sample records; it does not call a hosted AI service.
-- All app data is in memory and resets when the app restarts. Firebase, REST calls, local persistence, push notifications, and file-picker CSV import belong to Milestone 2 and later.
-- The group must complete PR reviews and merge-commit merges on GitHub for all four members, fill in the remaining individual AI declarations and signatures in `AI_USAGE.md`, confirm this self-score, merge to `main`, and rerun the final checks on `main` before creating the `m1` tag.
+- On the tagged source revision, Wakgari's parent screens are still a second codebase under `wakgari/`, with a parent-only `main.dart` and tests outside `test/`. The app router still uses the older `lib/features/parent/presentation/parent_screens.dart` home/detail implementation.
+- `SchoolRepository.loadInitialData()` is synchronous on the tagged source revision. Firebase, REST, local persistence, notifications and CSV file import are not implemented.
+- QR check-in is a student-selection demo; it does not use the camera or read a QR code. The term summary is generated from sample data and does not call an AI service.
+- The self-score and individual declarations below still need confirmation from the group. Member signatures and personal yes/no declarations are left for each member to complete.
+- Local follow-up edits for the async repository and parent integration are present in the working tree, but are **not included** in the `m1` tag.
 
-## Pull requests authored and reviewed
+## Pull requests and review record
 
-PR numbers below refer to `https://github.com/yeamlakfiseha/school_parent_communication`. Confirm submitted GitHub reviews before tagging `m1`.
+The local `main` history confirms these merged PRs. Submitted GitHub review records could not be checked from this terminal, so review credit remains unverified and should be confirmed on GitHub.
 
-| Member | PRs authored | PRs reviewed |
+| Member | Merged PRs authored | Submitted reviews verified locally |
 |---|---|---|
-| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6) (`feature/milestone-1`) | Pending (planned: Surafel's PR) |
-| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#7](https://github.com/yeamlakfiseha/school_parent_communication/pull/7) (`docs/readme-and-decisions`) | Pending (planned: Tamirat's PR) |
-| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) (`feature/messaging`) | Pending (planned: PR #6 or Wakgari's PR) |
-| Wakgari Eshetu (`Wakgari-Eshetu`) | Pending (parent/admin refactor PR) | Pending (planned: PR #6 or Yeamlak's PR) |
+| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6) | Not verified; confirm on GitHub |
+| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#7](https://github.com/yeamlakfiseha/school_parent_communication/pull/7) | Not verified; confirm on GitHub |
+| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) | Not verified; confirm on GitHub |
+| Wakgari Eshetu (`Wakgari-Eshetu`) | [#9](https://github.com/yeamlakfiseha/school_parent_communication/pull/9) | Not verified; confirm on GitHub |
 
-## Draft self-score — group confirmation required
+## Draft self-score — confirm with the group
 
 | Criterion | Draft score | Evidence |
 |---|---:|---|
-| All proposed screens present and navigable (3) | 3/3 | All 12 proposal destinations have role-aware routes (with messaging completed in PR #8); QR scanning and the AI summary are clearly represented as demos. |
-| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod controllers (`schoolDataProvider`, `studentsProvider`, `usersProvider`, `authControllerProvider`) manage app state, while derived filtering, sorting, averages, grade/section grouping, and CSV parsing remain inside screen widgets and several features still lack `domain/` folders. |
-| Tests present; analyzer and tests clean (1) | Pending rerun on `main` | Unit and widget test files exist under `test/`, and final `flutter analyze --fatal-infos` and `flutter test` verification must be rerun on `main` after all PRs are merged. |
-| Repository hygiene (1) | 0/1 pending group workflow | PRs #6, #7, and #8 still require peer reviews and merge commits on GitHub, and Wakgari still needs an authored PR before tagging `m1`. |
-| Individual oral check (3) | 0/3 pending | The instructor has not held the individual lab oral checks yet. |
-| **Total (10)** | **4.5/10 draft (before final test/analyzer run)** | **Re-score as a group after completing PR reviews, merging to `main`, and rerunning checks before tagging `m1`.** |
+| All proposed screens present and navigable (3) | 3/3 | All 12 destinations are routed; the newer parent screens are present as a separate demo under `wakgari/`. |
+| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod providers hold shared state. Some derived view logic remains in screens, and parent work is not yet integrated into `lib/features/parent/`. |
+| Tests present; analyzer and tests clean (1) | 0/1 | Tests could not start because the sandbox denied local test-server sockets; `flutter analyze --fatal-infos` reports 29 info-level deprecation issues. See output below. |
+| Repository hygiene (1) | Pending group confirmation | PRs #1–#9 are merged with merge commits in local history; peer-review records could not be confirmed here. |
+| Individual oral check (3) | 0/3 pending | Instructor results are not available. |
+| **Total (10)** | **4.5/10 draft; confirm as a group** | **Review records, repository-hygiene score and oral checks remain to be confirmed.** |
 
-## One change before Milestone 2
+## Before Milestone 2
 
-Move derived view logic (filtering, sorting, averages, today's attendance, grade/section grouping, and CSV parsing in `UsersController`) out of screen widgets into plain Dart `domain/` classes/functions and small derived Riverpod providers, split into small peer-reviewed PRs per screen (`parent`, `community`, `leadership`, `teacher`, and `admin` for Wakgari).
-
-### Later work (Milestone 2)
-
-- **Document shared data layer in `DECISIONS.md`:** Add the note to `DECISIONS.md` (from PR #7) explaining that feature modules share `school_data` as their data layer while keeping their own `domain/` and `presentation/` folders.
-- **Inject `DateTime.now()` via `clockProvider`:** Add `final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);` so providers and tests do not rely directly on wall-clock time.
-- **Make `SchoolRepository` asynchronous:** Change `SchoolRepository.loadInitialData()` to return `Future<SchoolData>`, convert `schoolDataProvider` to an `AsyncNotifier`, and update screens to use `.when(data, loading, error)` before wiring Firebase and the REST API.
+Integrate Wakgari's parent screens into `lib/features/parent/`, remove the parent-only entrypoint, move the tests under `test/`, and make `SchoolRepository` asynchronous before building REST support on these screens. Those follow-up edits exist locally but are excluded from the `m1` tag.
 
 ## Verification output
 
-Verification output is intentionally left to be rerun on `main` after all Milestone 1 PRs are merged and before creating the `m1` tag. Paste the fresh output from `main` for both commands here:
+The tagged source is based on `88afc20` (`Merge pull request #9 ...`). Checks were run in a detached worktree at that revision on 19 December 2026 using Flutter 3.50.3 / Dart 3.14.3. Package resolution was unavailable without network access, so the cached package configuration was used with `--no-pub`.
 
-- `flutter analyze --fatal-infos`
-- `flutter test`
+### `flutter analyze --no-pub --fatal-infos`
+
+```text
+Analyzing parentlink-m1-verify...
+
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/app.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/router/app_router.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/theme/app_theme.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/widgets/parent_link_widgets.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/admin/presentation/admin_screens.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/auth/presentation/login_screen.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/community/presentation/community_screens.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/leadership/presentation/leadership_screens.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/messaging/presentation/chat_screen.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/messaging/presentation/messages_screen.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/messaging/presentation/widgets/contact_avatar.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/parent/presentation/parent_screens.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/students/presentation/students_screen.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/teacher/presentation/teacher_screens.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/app_navigation_test.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/features/teacher/teacher_screens_test.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/messaging_test.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/child_detail_screen.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/formatting.dart:3:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/parent_home_screen.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/attendance_summary_card.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/behavior_note_card.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/check_in_session_tile.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/child_status_card.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/parent_states.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/presence_chip.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/features/parent/presentation/widgets/subject_progress_tile.dart:1:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/main.dart:8:1 • deprecated_member_use
+info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • wakgari/test/parent_screens_test.dart:1:1 • deprecated_member_use
+
+29 issues found. (ran in 6.2s)
+```
+
+Exit code: 1 (`--fatal-infos`). The ordinary `flutter analyze --fatal-infos` attempt stopped during package resolution because it could not reach pub.dev: `Got socket error trying to find package freezed_annotation at https://pub.dev. Failed to update packages.`
+
+### `flutter test --no-pub`
+
+```text
+00:00 +0: loading /tmp/parentlink-m1-verify/test/messaging_test.dart
+00:00 +0 -1: loading /tmp/parentlink-m1-verify/test/messaging_test.dart [E]
+Failed to load "/tmp/parentlink-m1-verify/test/messaging_test.dart": Failed to create server socket (OS Error: Operation not permitted, errno = 1), address = 127.0.0.1, port = 0
+00:00 +0 -2: loading /tmp/parentlink-m1-verify/test/features/teacher/teacher_screens_test.dart [E]
+Failed to load "/tmp/parentlink-m1-verify/test/features/teacher/teacher_screens_test.dart": Failed to create server socket (OS Error: Operation not permitted, errno = 1), address = 127.0.0.1, port = 0
+00:00 +0 -3: loading /tmp/parentlink-m1-verify/test/features/students/students_provider_test.dart [E]
+Failed to load "/tmp/parentlink-m1-verify/test/features/students/students_provider_test.dart": Failed to create server socket (OS Error: Operation not permitted, errno = 1), address = 127.0.0.1, port = 0
+00:00 +0 -4: loading /tmp/parentlink-m1-verify/test/features/school_data/school_data_provider_test.dart [E]
+Failed to load "/tmp/parentlink-m1-verify/test/features/school_data/school_data_provider_test.dart": Failed to create server socket (OS Error: Operation not permitted, errno = 1), address = 127.0.0.1, port = 0
+00:00 +0 -5: loading /tmp/parentlink-m1-verify/test/app_navigation_test.dart [E]
+Failed to load "/tmp/parentlink-m1-verify/test/app_navigation_test.dart": Failed to create server socket (OS Error: Operation not permitted, errno = 1), address = 127.0.0.1, port = 0
+Some tests failed.
+
+Failing tests:
+  /tmp/parentlink-m1-verify/test/app_navigation_test.dart: loading /tmp/parentlink-m1-verify/test/app_navigation_test.dart
+  /tmp/parentlink-m1-verify/test/features/school_data/school_data_provider_test.dart: loading /tmp/parentlink-m1-verify/test/features/school_data/school_data_provider_test.dart
+  /tmp/parentlink-m1-verify/test/features/students/students_provider_test.dart: loading /tmp/parentlink-m1-verify/test/features/students/students_provider_test.dart
+  /tmp/parentlink-m1-verify/test/features/teacher/teacher_screens_test.dart: loading /tmp/parentlink-m1-verify/test/features/teacher/teacher_screens_test.dart
+  /tmp/parentlink-m1-verify/test/messaging_test.dart: loading /tmp/parentlink-m1-verify/test/messaging_test.dart
+```
+
+Exit code: 1. The test runner could not bind its local Dart test-server sockets in this environment, so no test assertions ran.

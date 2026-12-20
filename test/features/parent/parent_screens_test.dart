@@ -7,9 +7,9 @@ import 'package:parentlink/features/school_data/domain/school_record.dart';
 import 'package:parentlink/features/school_data/domain/school_repository.dart';
 import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
 
-import '../features/parent/presentation/child_detail_screen.dart';
-import '../features/parent/presentation/parent_home_screen.dart';
-import '../features/parent/presentation/parent_providers.dart';
+import 'package:parentlink/features/parent/presentation/child_detail_screen.dart';
+import 'package:parentlink/features/parent/presentation/parent_home_screen.dart';
+import 'package:parentlink/features/parent/presentation/parent_providers.dart';
 
 class _FixedLinks extends ParentChildLinksController {
   _FixedLinks(this.links);
@@ -26,7 +26,7 @@ class _FakeSchoolRepository implements SchoolRepository {
   final SchoolData data;
 
   @override
-  SchoolData loadInitialData() => data;
+  Future<SchoolData> loadInitialData() async => data;
 }
 
 Future<ProviderContainer> _signedInContainer({

@@ -96,7 +96,8 @@ final childRecordsProvider = Provider.family<ChildRecords, String>((
   ref,
   studentId,
 ) {
-  final data = ref.watch(schoolDataProvider);
+  final data = ref.watch(schoolDataProvider).asData?.value;
+  if (data == null) return const ChildRecords.empty();
   return ChildRecords.forStudent(data: data, studentId: studentId);
 });
 

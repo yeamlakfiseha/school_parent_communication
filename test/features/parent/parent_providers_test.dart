@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:parentlink/features/auth/presentation/auth_controller.dart';
 import 'package:parentlink/features/students/presentation/students_provider.dart';
 
-import '../features/parent/presentation/parent_providers.dart';
+import 'package:parentlink/features/parent/presentation/parent_providers.dart';
 
 ProviderContainer _container() {
   final container = ProviderContainer();

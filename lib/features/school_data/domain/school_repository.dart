@@ -37,5 +37,5 @@ class SchoolData {
 }
 
 abstract interface class SchoolRepository {
-  SchoolData loadInitialData();
+  Future<SchoolData> loadInitialData();
 }

@@ -5,7 +5,7 @@ import '../domain/school_repository.dart';
 
 class InMemorySchoolRepository implements SchoolRepository {
   @override
-  SchoolData loadInitialData() {
+  Future<SchoolData> loadInitialData() async {
     final now = DateTime.now();
     return SchoolData(
       attendance: [

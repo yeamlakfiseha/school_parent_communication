@@ -5,13 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/parent_link_widgets.dart';
 import '../../school_data/presentation/school_data_provider.dart';
+import '../../school_data/presentation/school_data_state.dart';
 
 class AnnouncementsScreen extends ConsumerWidget {
   const AnnouncementsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(schoolDataProvider);
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
+    final data = schoolData.requireValue;
     return DefaultTabController(
       length: 2,
       child: Column(
