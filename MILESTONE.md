@@ -51,3 +51,11 @@ No issues found! (ran in 21.4s)
 ## Git author identity
 
 Tamirat Petros's commits use `tamiratpetros22@gmail.com`. The Git identity is set for future commits, and old history is unchanged.
+
+## Milestone 2 QA evidence
+
+On the QA working tree based on `551adb4`, Flutter 3.47.7 / Dart 3.13.5
+reported `No issues found!` for `flutter analyze --fatal-infos`.
+`flutter test --coverage` reported `00:48 +53: All tests passed!`.
+The [coverage report](docs/TEST_COVERAGE.md) records the line totals and
+remaining integration checks. Rerun verification on the release commit.
