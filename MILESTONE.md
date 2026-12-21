@@ -1,57 +1,53 @@
-# Milestone 1 — group review draft
+# Milestone 1
 
-## Done
+## Delivered on `main`
 
-- Built role-aware `go_router` navigation across all 12 proposed destinations for the Parent, Teacher, School Leader, and App Administrator roles (`ChildDetailScreen` and `TermSummaryScreen` accept a `studentId` path parameter; `Messages` routes show a placeholder in PR #6 pending Surafel's PR #8 `lib/features/messaging/**`).
-- Added Freezed models for attendance, grades, behavior reports, check-in/out records, announcements, and schedule items (`lib/features/school_data/domain/school_record.dart`), alongside the existing Freezed `User` and `Student` models.
-- Added in-memory repositories behind domain interfaces (`SchoolRepository`, `StudentRepository`, `UsersRepository`, `AuthRepository`) and Riverpod state providers (`schoolDataProvider`, `studentsProvider`, `usersProvider`, `linkedChildrenProvider`, `authControllerProvider`).
-- Implemented the Milestone 1 walkthrough screens (`TeacherHomeScreen`, `ReportEntryScreen`, `QrScannerScreen`, `ParentHomeScreen`, `ChildDetailScreen`, `TermSummaryScreen`, `AnnouncementsScreen`, `SchoolOverviewScreen`, `PostAnnouncementScreen`, `AdminHomeScreen`, and `ManageUsersScreen`), built by Tamirat Petros on top of Yeamlak Fiseha's project foundation. Going forward, Yeamlak keeps the foundation (`auth`, `router`, `theme`) and Wakgari Eshetu takes ownership of the parent side (`lib/features/parent/**`), while Surafel Kassa owns messaging (`PR #8`).
-- Added unit and widget tests covering `schoolDataProvider`, `studentsProvider`, Parent and Teacher drawer navigation, Teacher attendance updates, and Teacher grade/behavior report submission.
-- Confirmed the existing `proposal` tag points to the proposal merge commit `7efb564e76c6699a401071f8199a3768104df454`.
+- Added role-aware navigation for all 12 destinations in `PROPOSAL.md` and the login flow.
+- Added Freezed models and in-memory data/repository providers for users, students, attendance, grades, behavior, check-in/out, announcements, schedule and messaging.
+- Merged PRs #1–#6, #8–#10, #13 and #14 into `main` using merge commits (PRs #7, #11 and #12 were closed without merging). PR #9 added Wakgari's parent screens, and PR #10 moved them into `lib/features/parent/` and made school-data loading asynchronous.
+- Added unit and widget tests under `test/` for school data, students, navigation, teacher workflows and messaging.
 
-## Not done or limited in this milestone
+## Incomplete or limited
 
-- Messaging screens and `ChatMessage` live in Surafel's PR `#8` (`feature/messaging`); PR `#6` leaves placeholder widgets on `/parent/messages` and `/teacher/messages` to avoid duplicate messaging implementations.
-- QR scanning is represented by a student-selection demo flow; it does not request camera access or read a real QR code.
-- The term summary is a template generated from sample records; it does not call a hosted AI service.
-- All app data is in memory and resets when the app restarts. Firebase, REST calls, local persistence, push notifications, and file-picker CSV import belong to Milestone 2 and later.
-- The group must complete PR reviews and merge-commit merges on GitHub for all four members, fill in the remaining individual AI declarations and signatures in `AI_USAGE.md`, confirm this self-score, merge to `main`, and rerun the final checks on `main` before creating the `m1` tag.
+- Firebase, REST, local persistence, notifications and CSV file import are not implemented.
+- QR check-in is a student-selection demo; it does not use the camera or read a QR code. The term summary is generated from sample data and does not call an AI service.
+- Member signatures and personal yes/no declarations are left for each member to complete.
 
-## Pull requests authored and reviewed
+## Pull requests and review record
 
-PR numbers below refer to `https://github.com/yeamlakfiseha/school_parent_communication`. Confirm submitted GitHub reviews before tagging `m1`.
+Merged PRs come from the main history. Submitted reviews were checked on GitHub.
 
-| Member | PRs authored | PRs reviewed |
+| Member | Merged PRs authored | Submitted reviews (verified on GitHub) |
 |---|---|---|
-| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6) (`feature/milestone-1`) | Pending (planned: Surafel's PR) |
-| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#7](https://github.com/yeamlakfiseha/school_parent_communication/pull/7) (`docs/readme-and-decisions`) | Pending (planned: Tamirat's PR) |
-| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) (`feature/messaging`) | Pending (planned: PR #6 or Wakgari's PR) |
-| Wakgari Eshetu (`Wakgari-Eshetu`) | Pending (parent/admin refactor PR) | Pending (planned: PR #6 or Yeamlak's PR) |
+| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6), [#14](https://github.com/yeamlakfiseha/school_parent_communication/pull/14) | [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3) |
+| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#10](https://github.com/yeamlakfiseha/school_parent_communication/pull/10) | [#13](https://github.com/yeamlakfiseha/school_parent_communication/pull/13) |
+| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) | [#10](https://github.com/yeamlakfiseha/school_parent_communication/pull/10) |
+| Wakgari Eshetu (`Wakgari-Eshetu`) | [#9](https://github.com/yeamlakfiseha/school_parent_communication/pull/9), [#13](https://github.com/yeamlakfiseha/school_parent_communication/pull/13) | [#14](https://github.com/yeamlakfiseha/school_parent_communication/pull/14) |
 
-## Draft self-score — group confirmation required
+## Group self-score
 
-| Criterion | Draft score | Evidence |
+| Criterion | Score | Evidence |
 |---|---:|---|
-| All proposed screens present and navigable (3) | 3/3 | All 12 proposal destinations have role-aware routes (with messaging completed in PR #8); QR scanning and the AI summary are clearly represented as demos. |
-| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod controllers (`schoolDataProvider`, `studentsProvider`, `usersProvider`, `authControllerProvider`) manage app state, while derived filtering, sorting, averages, grade/section grouping, and CSV parsing remain inside screen widgets and several features still lack `domain/` folders. |
-| Tests present; analyzer and tests clean (1) | Pending rerun on `main` | Unit and widget test files exist under `test/`, and final `flutter analyze --fatal-infos` and `flutter test` verification must be rerun on `main` after all PRs are merged. |
-| Repository hygiene (1) | 0/1 pending group workflow | PRs #6, #7, and #8 still require peer reviews and merge commits on GitHub, and Wakgari still needs an authored PR before tagging `m1`. |
-| Individual oral check (3) | 0/3 pending | The instructor has not held the individual lab oral checks yet. |
-| **Total (10)** | **4.5/10 draft (before final test/analyzer run)** | **Re-score as a group after completing PR reviews, merging to `main`, and rerunning checks before tagging `m1`.** |
+| All proposed screens present and navigable (3) | 3/3 | All 12 proposal destinations are routed, and the parent home/detail screens are integrated into `lib/features/parent/`. |
+| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod providers hold shared state. Some filtering and sorting logic still sits in teacher, community and leadership screens rather than in providers. |
+| Tests present; analyzer and tests clean (1) | 1/1 | Analyzer clean and all tests pass on Flutter 3.47.7 on `main` |
+| Repository hygiene (1) | 1/1 | Every member authored a merged PR and submitted a review. |
+| Individual oral check (3) | 0/3 pending | Instructor results are not available. |
+| **Total (10)** | **6.5/10** | **All four members have submitted a review; the oral-check points remain pending.** |
 
-## One change before Milestone 2
+## Before Milestone 2
 
-Move derived view logic (filtering, sorting, averages, today's attendance, grade/section grouping, and CSV parsing in `UsersController`) out of screen widgets into plain Dart `domain/` classes/functions and small derived Riverpod providers, split into small peer-reviewed PRs per screen (`parent`, `community`, `leadership`, `teacher`, and `admin` for Wakgari).
-
-### Later work (Milestone 2)
-
-- **Document shared data layer in `DECISIONS.md`:** Add the note to `DECISIONS.md` (from PR #7) explaining that feature modules share `school_data` as their data layer while keeping their own `domain/` and `presentation/` folders.
-- **Inject `DateTime.now()` via `clockProvider`:** Add `final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);` so providers and tests do not rely directly on wall-clock time.
-- **Make `SchoolRepository` asynchronous:** Change `SchoolRepository.loadInitialData()` to return `Future<SchoolData>`, convert `schoolDataProvider` to an `AsyncNotifier`, and update screens to use `.when(data, loading, error)` before wiring Firebase and the REST API.
+Milestone 2 will add local persistence, a REST data source and a Firebase source (Auth and Firestore), each behind a repository interface, with loading, error and empty states. It will also add data-layer and flow tests, a README with setup steps, and a first pass of the release and accessibility checklists.
 
 ## Verification output
 
-Verification output is intentionally left to be rerun on `main` after all Milestone 1 PRs are merged and before creating the `m1` tag. Paste the fresh output from `main` for both commands here:
+Verified on main at 3c9be5c with Flutter 3.47.7, Dart 3.13.5. After online package resolution stalled, dependencies were resolved with `flutter pub get --offline`.
 
-- `flutter analyze --fatal-infos`
-- `flutter test`
+```text
+No issues found! (ran in 21.4s)
+00:15 +43: All tests passed!
+```
+
+## Git author identity
+
+Tamirat Petros's commits use `tamiratpetros22@gmail.com`. The Git identity is set for future commits, and old history is unchanged.

@@ -8,6 +8,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/widgets/parent_link_widgets.dart';
 import '../../school_data/domain/school_record.dart';
 import '../../school_data/presentation/school_data_provider.dart';
+import '../../school_data/presentation/school_data_state.dart';
 import '../../students/domain/student.dart';
 import '../../students/presentation/students_provider.dart';
 
@@ -16,7 +17,10 @@ class SchoolOverviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(schoolDataProvider);
+    final schoolData = ref.watch(schoolDataProvider);
+    final unavailable = schoolDataUnavailable(ref, schoolData);
+    if (unavailable != null) return unavailable;
+    final data = schoolData.requireValue;
     final students =
         ref.watch(studentsProvider).asData?.value ?? const <Student>[];
     final now = DateTime.now();

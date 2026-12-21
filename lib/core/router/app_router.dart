@@ -11,6 +11,8 @@ import '../../features/leadership/presentation/leadership_screens.dart';
 import '../../features/messaging/presentation/chat_screen.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
 import '../../features/parent/presentation/parent_screens.dart';
+import '../../features/parent/presentation/parent_home_screen.dart';
+import '../../features/parent/presentation/child_detail_screen.dart';
 import '../../features/teacher/presentation/teacher_screens.dart';
 import 'routes.dart';
 
@@ -49,14 +51,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AppRoutes.parentHome,
             'Home',
             Icons.home_outlined,
-            (_) => const ParentHomeScreen(),
+            (_) => Builder(
+              builder: (context) => ParentHomeScreen(
+                onOpenChild: (id) => context.go('/parent/child/$id'),
+              ),
+            ),
           ),
           _Page(
             AppRoutes.childDetail,
             'Child detail',
             Icons.child_care,
-            (state) => ChildDetailScreen(
-              studentId: state.pathParameters['studentId'] ?? 's-101',
+            (state) => Builder(
+              builder: (context) => ChildDetailScreen(
+                studentId: state.pathParameters['studentId'] ?? '',
+                onBack: () => context.pop(),
+                onOpenChild: (id) => context.go('/parent/child/$id'),
+              ),
             ),
             destination: '/parent/child/s-101',
           ),

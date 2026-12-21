@@ -11,13 +11,15 @@ final schoolRepositoryProvider = Provider<SchoolRepository>(
   (ref) => InMemorySchoolRepository(),
 );
 
-final schoolDataProvider = NotifierProvider<SchoolDataController, SchoolData>(
-  SchoolDataController.new,
-);
+final schoolDataProvider =
+    AsyncNotifierProvider<SchoolDataController, SchoolData>(
+      SchoolDataController.new,
+    );
 
-class SchoolDataController extends Notifier<SchoolData> {
+class SchoolDataController extends AsyncNotifier<SchoolData> {
   @override
-  SchoolData build() => ref.read(schoolRepositoryProvider).loadInitialData();
+  Future<SchoolData> build() =>
+      ref.read(schoolRepositoryProvider).loadInitialData();
 
   String _actorName(String fallback) {
     final user = ref.read(authControllerProvider).asData?.value;
@@ -27,20 +29,23 @@ class SchoolDataController extends Notifier<SchoolData> {
 
   void setAttendance(String studentId, AttendanceStatus status) {
     final today = DateTime.now();
-    final remaining = state.attendance.where(
+    final data = state.requireValue;
+    final remaining = data.attendance.where(
       (item) => item.studentId != studentId || !_sameDay(item.date, today),
     );
-    state = state.copyWith(
-      attendance: [
-        ...remaining,
-        AttendanceRecord(
-          id: 'a-${today.microsecondsSinceEpoch}-$studentId',
-          studentId: studentId,
-          date: today,
-          status: status,
-          recordedBy: _actorName('Ms. Selam'),
-        ),
-      ],
+    state = AsyncData(
+      data.copyWith(
+        attendance: [
+          ...remaining,
+          AttendanceRecord(
+            id: 'a-${today.microsecondsSinceEpoch}-$studentId',
+            studentId: studentId,
+            date: today,
+            status: status,
+            recordedBy: _actorName('Ms. Selam'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -51,19 +56,22 @@ class SchoolDataController extends Notifier<SchoolData> {
     String term = 'Term 1',
   }) {
     final now = DateTime.now();
-    state = state.copyWith(
-      grades: [
-        ...state.grades,
-        GradeRecord(
-          id: 'g-${now.microsecondsSinceEpoch}',
-          studentId: studentId,
-          subject: subject,
-          score: score,
-          term: term,
-          date: now,
-          recordedBy: _actorName('Ms. Selam'),
-        ),
-      ],
+    final data = state.requireValue;
+    state = AsyncData(
+      data.copyWith(
+        grades: [
+          ...data.grades,
+          GradeRecord(
+            id: 'g-${now.microsecondsSinceEpoch}',
+            studentId: studentId,
+            subject: subject,
+            score: score,
+            term: term,
+            date: now,
+            recordedBy: _actorName('Ms. Selam'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -73,19 +81,22 @@ class SchoolDataController extends Notifier<SchoolData> {
     required BehaviorSeverity severity,
   }) {
     final now = DateTime.now();
-    state = state.copyWith(
-      behaviorReports: [
-        ...state.behaviorReports,
-        BehaviorReport(
-          id: 'b-${now.microsecondsSinceEpoch}',
-          studentId: studentId,
-          description: description,
-          severity: severity,
-          status: 'New',
-          date: now,
-          reportedBy: _actorName('Ms. Selam'),
-        ),
-      ],
+    final data = state.requireValue;
+    state = AsyncData(
+      data.copyWith(
+        behaviorReports: [
+          ...data.behaviorReports,
+          BehaviorReport(
+            id: 'b-${now.microsecondsSinceEpoch}',
+            studentId: studentId,
+            description: description,
+            severity: severity,
+            status: 'New',
+            date: now,
+            reportedBy: _actorName('Ms. Selam'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -95,18 +106,21 @@ class SchoolDataController extends Notifier<SchoolData> {
     required String kind,
   }) {
     final now = DateTime.now();
-    state = state.copyWith(
-      announcements: [
-        SchoolAnnouncement(
-          id: 'n-${now.microsecondsSinceEpoch}',
-          title: title,
-          message: message,
-          kind: kind,
-          date: now,
-          createdBy: _actorName('Principal'),
-        ),
-        ...state.announcements,
-      ],
+    final data = state.requireValue;
+    state = AsyncData(
+      data.copyWith(
+        announcements: [
+          SchoolAnnouncement(
+            id: 'n-${now.microsecondsSinceEpoch}',
+            title: title,
+            message: message,
+            kind: kind,
+            date: now,
+            createdBy: _actorName('Principal'),
+          ),
+          ...data.announcements,
+        ],
+      ),
     );
   }
 
@@ -117,33 +131,39 @@ class SchoolDataController extends Notifier<SchoolData> {
     required DateTime endDate,
   }) {
     final now = DateTime.now();
-    state = state.copyWith(
-      schedule: [
-        ScheduleItem(
-          id: 'sc-${now.microsecondsSinceEpoch}',
-          title: title,
-          description: description,
-          startDate: startDate,
-          endDate: endDate,
-        ),
-        ...state.schedule,
-      ],
+    final data = state.requireValue;
+    state = AsyncData(
+      data.copyWith(
+        schedule: [
+          ScheduleItem(
+            id: 'sc-${now.microsecondsSinceEpoch}',
+            title: title,
+            description: description,
+            startDate: startDate,
+            endDate: endDate,
+          ),
+          ...data.schedule,
+        ],
+      ),
     );
   }
 
   void recordCheckIn(String studentId, {required bool checkedIn}) {
     final now = DateTime.now();
-    state = state.copyWith(
-      checkInOut: [
-        ...state.checkInOut,
-        CheckInOutRecord(
-          id: 'c-${now.microsecondsSinceEpoch}',
-          studentId: studentId,
-          checkedIn: checkedIn,
-          time: now,
-          recordedBy: _actorName('Ms. Selam'),
-        ),
-      ],
+    final data = state.requireValue;
+    state = AsyncData(
+      data.copyWith(
+        checkInOut: [
+          ...data.checkInOut,
+          CheckInOutRecord(
+            id: 'c-${now.microsecondsSinceEpoch}',
+            studentId: studentId,
+            checkedIn: checkedIn,
+            time: now,
+            recordedBy: _actorName('Ms. Selam'),
+          ),
+        ],
+      ),
     );
   }
 }
