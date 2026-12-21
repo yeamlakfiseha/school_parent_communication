@@ -44,7 +44,7 @@ Each member completes one row. List the files you can explain, including the one
 | Name | I wrote or reviewed and can explain these files | I entered no passwords, keys or personal data into an AI tool (yes / no) | Signature |
 |---|---|---|---|
 | Tamirat Petros | `lib/features/school_data/**`, `lib/features/students/**`, `lib/features/teacher/**`, `lib/features/users/**`, `lib/core/widgets/parent_link_widgets.dart` | yes | Tamirat Petros |
-| Yeamlak Fiseha | `lib/main.dart`, `lib/app.dart`, `lib/core/router/**`, `lib/core/theme/**`, `lib/features/auth/**`, `lib/features/students/**`, and the initial `lib/features/school_data/**` implementation | no | Yeamlak Fiseha |
+| Yeamlak Fiseha | `lib/main.dart`, `lib/app.dart`, `lib/core/router/**`, `lib/core/theme/**`, `lib/features/auth/**`, `lib/features/students/**`, and the initial `lib/features/school_data/**` implementation | yes | Yeamlak Fiseha |
 | Surafel Kassa | `lib/features/messaging/**`, `lib/core/router/routes.dart`, `lib/core/router/app_router.dart`, `test/messaging_test.dart` | yes | Surafel Kassa |
 | Wakgari Eshetu | `lib/features/parent/domain/**`, `lib/features/parent/presentation/**`, `test/features/parent/**` | yes | Wakgari Eshetu |
 
