@@ -1,45 +1,43 @@
-# Milestone 1 — final review draft
+# Milestone 1
 
 ## Delivered on `main`
 
 - Added role-aware navigation for all 12 destinations in `PROPOSAL.md` and the login flow.
 - Added Freezed models and in-memory data/repository providers for users, students, attendance, grades, behavior, check-in/out, announcements, schedule and messaging.
-- Merged PRs #1–#9 into `main` using merge commits. PR #9 adds Wakgari's parent home and child-detail work under `wakgari/`.
+- Merged PRs #1–#6, #8–#10, #13 and #14 into `main` using merge commits (PRs #7, #11 and #12 were closed without merging). PR #9 added Wakgari's parent screens, and PR #10 moved them into `lib/features/parent/` and made school-data loading asynchronous.
 - Added unit and widget tests under `test/` for school data, students, navigation, teacher workflows and messaging.
 
 ## Incomplete or limited
 
-- On the tagged source revision, Wakgari's parent screens are still a second codebase under `wakgari/`, with a parent-only `main.dart` and tests outside `test/`. The app router still uses the older `lib/features/parent/presentation/parent_screens.dart` home/detail implementation.
-- `SchoolRepository.loadInitialData()` is synchronous on the tagged source revision. Firebase, REST, local persistence, notifications and CSV file import are not implemented.
+- Firebase, REST, local persistence, notifications and CSV file import are not implemented.
 - QR check-in is a student-selection demo; it does not use the camera or read a QR code. The term summary is generated from sample data and does not call an AI service.
-- The self-score and individual declarations below still need confirmation from the group. Member signatures and personal yes/no declarations are left for each member to complete.
-- Local follow-up edits for the async repository and parent integration are present in the working tree, but are **not included** in the `m1` tag.
+- Member signatures and personal yes/no declarations are left for each member to complete.
 
 ## Pull requests and review record
 
-The local `main` history confirms these merged PRs. Submitted GitHub review records could not be checked from this terminal, so review credit remains unverified and should be confirmed on GitHub.
+Merged PRs come from the main history. Submitted reviews were checked on GitHub.
 
-| Member | Merged PRs authored | Submitted reviews verified locally |
+| Member | Merged PRs authored | Submitted reviews (verified on GitHub) |
 |---|---|---|
-| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6) | Not verified; confirm on GitHub |
-| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#7](https://github.com/yeamlakfiseha/school_parent_communication/pull/7) | Not verified; confirm on GitHub |
-| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) | Not verified; confirm on GitHub |
-| Wakgari Eshetu (`Wakgari-Eshetu`) | [#9](https://github.com/yeamlakfiseha/school_parent_communication/pull/9) | Not verified; confirm on GitHub |
+| Tamirat Petros (`Tamirat-Petros`) | [#6](https://github.com/yeamlakfiseha/school_parent_communication/pull/6), [#14](https://github.com/yeamlakfiseha/school_parent_communication/pull/14) | [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3) |
+| Yeamlak Fiseha (`yeamlakfiseha-ui`) | [#1](https://github.com/yeamlakfiseha/school_parent_communication/pull/1), [#2](https://github.com/yeamlakfiseha/school_parent_communication/pull/2), [#3](https://github.com/yeamlakfiseha/school_parent_communication/pull/3), [#4](https://github.com/yeamlakfiseha/school_parent_communication/pull/4) (revert of #3), [#5](https://github.com/yeamlakfiseha/school_parent_communication/pull/5) (re-revert of #3), [#10](https://github.com/yeamlakfiseha/school_parent_communication/pull/10) | [#13](https://github.com/yeamlakfiseha/school_parent_communication/pull/13) |
+| Surafel Kassa (`Surafel750`) | [#8](https://github.com/yeamlakfiseha/school_parent_communication/pull/8) | [#10](https://github.com/yeamlakfiseha/school_parent_communication/pull/10) |
+| Wakgari Eshetu (`Wakgari-Eshetu`) | [#9](https://github.com/yeamlakfiseha/school_parent_communication/pull/9), [#13](https://github.com/yeamlakfiseha/school_parent_communication/pull/13) | [#14](https://github.com/yeamlakfiseha/school_parent_communication/pull/14) |
 
-## Draft self-score — confirm with the group
+## Group self-score
 
-| Criterion | Draft score | Evidence |
+| Criterion | Score | Evidence |
 |---|---:|---|
-| All proposed screens present and navigable (3) | 3/3 | All 12 destinations are routed; the newer parent screens are present as a separate demo under `wakgari/`. |
-| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod providers hold shared state. Some derived view logic remains in screens, and parent work is not yet integrated into `lib/features/parent/`. |
+| All proposed screens present and navigable (3) | 3/3 | All 12 proposal destinations are routed, and the parent home/detail screens are integrated into `lib/features/parent/`. |
+| Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod providers hold shared state. Some filtering and sorting logic still sits in teacher, community and leadership screens rather than in providers. |
 | Tests present; analyzer and tests clean (1) | 1/1 | Analyzer clean and all tests pass on Flutter 3.47.7 on `main` |
-| Repository hygiene (1) | Pending group confirmation | PRs #1–#9 are merged with merge commits in local history; peer-review records could not be confirmed here. |
+| Repository hygiene (1) | 1/1 | Every member authored a merged PR and submitted a review. |
 | Individual oral check (3) | 0/3 pending | Instructor results are not available. |
-| **Total (10)** | **5.5/10 so far** | **Review records, repository-hygiene score and oral checks remain to be confirmed.** |
+| **Total (10)** | **6.5/10** | **All four members have submitted a review; the oral-check points remain pending.** |
 
 ## Before Milestone 2
 
-Integrate Wakgari's parent screens into `lib/features/parent/`, remove the parent-only entrypoint, move the tests under `test/`, and make `SchoolRepository` asynchronous before building REST support on these screens. Those follow-up edits exist locally but are excluded from the `m1` tag.
+Milestone 2 will add local persistence, a REST data source and a Firebase source (Auth and Firestore), each behind a repository interface, with loading, error and empty states. It will also add data-layer and flow tests, a README with setup steps, and a first pass of the release and accessibility checklists.
 
 ## Verification output
 
