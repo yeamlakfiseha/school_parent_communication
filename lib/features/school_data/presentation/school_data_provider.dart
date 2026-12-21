@@ -3,12 +3,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/auth_controller.dart';
-import '../data/local_school_repository.dart';
+import '../data/in_memory_school_repository.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
 final schoolRepositoryProvider = Provider<SchoolRepository>(
-  (ref) => LocalSchoolRepository(store: FileSchoolDataStore()),
+  (ref) => InMemorySchoolRepository(),
 );
 
 final schoolDataProvider =
