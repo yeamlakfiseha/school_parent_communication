@@ -34,10 +34,10 @@ PR numbers below refer to `https://github.com/yeamlakfiseha/school_parent_commun
 |---|---:|---|
 | All proposed screens present and navigable (3) | 3/3 | All 12 proposal destinations have role-aware routes (with messaging completed in PR #8); QR scanning and the AI summary are clearly represented as demos. |
 | Feature-first structure; state in providers, not widgets (2) | 1.5/2 | Repositories and Riverpod controllers (`schoolDataProvider`, `studentsProvider`, `usersProvider`, `authControllerProvider`) manage app state, while derived filtering, sorting, averages, grade/section grouping, and CSV parsing remain inside screen widgets and several features still lack `domain/` folders. |
-| Tests present; analyzer and tests clean (1) | Pending rerun on `main` | Unit and widget test files exist under `test/`, and final `flutter analyze --fatal-infos` and `flutter test` verification must be rerun on `main` after all PRs are merged. |
+| Tests present; analyzer and tests clean (1) | 1/1 on feature branch | Analysis and all 10 tests passed with Flutter 3.47.7. Rerun on `main` after all PRs are merged. |
 | Repository hygiene (1) | 0/1 pending group workflow | PRs #6, #7, and #8 still require peer reviews and merge commits on GitHub, and Wakgari still needs an authored PR before tagging `m1`. |
 | Individual oral check (3) | 0/3 pending | The instructor has not held the individual lab oral checks yet. |
-| **Total (10)** | **4.5/10 draft (before final test/analyzer run)** | **Re-score as a group after completing PR reviews, merging to `main`, and rerunning checks before tagging `m1`.** |
+| **Total (10)** | **5.5/10 draft (feature branch checks passed)** | **Re-score as a group after completing PR reviews, merging to `main`, and rerunning checks before tagging `m1`.** |
 
 ## One change before Milestone 2
 
@@ -51,7 +51,32 @@ Move derived view logic (filtering, sorting, averages, today's attendance, grade
 
 ## Verification output
 
-Verification output is intentionally left to be rerun on `main` after all Milestone 1 PRs are merged and before creating the `m1` tag. Paste the fresh output from `main` for both commands here:
+Verified on the untagged feature/milestone-1 working tree with Flutter 3.47.7 (Dart 3.13.5). Dependencies were resolved with `flutter pub get --offline` using the local cache. The checks must be rerun on main after the PRs merge and before tagging m1.
 
-- `flutter analyze --fatal-infos`
-- `flutter test`
+### `flutter analyze --fatal-infos`
+
+```text
+Analyzing ParentLink-m1...
+No issues found! (ran in 17.6s)
+```
+
+### `flutter test`
+
+```text
+00:00 +0: loading C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart
+00:00 +0: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:01 +1: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:02 +2: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:02 +3: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:02 +4: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:02 +5: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:02 +6: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/app_navigation_test.dart: parent can open the child detail screen from the drawer
+00:03 +7: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/features/teacher/teacher_screens_test.dart: teacher can mark student attendance and update today count
+00:04 +8: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/features/teacher/teacher_screens_test.dart: teacher can mark student attendance and update today count
+00:05 +9: C:/Users/hp/Desktop/MYFS JOURNEY/SupplyFlow/ParentLink-m1/test/features/teacher/teacher_screens_test.dart: teacher can submit a grade and a behavior report
+00:06 +10: All tests passed!
+```
+
+## Git author identity
+
+Tamirat's global Git identity is `Tamirat Petros <tamiratpetros22@gmail.com>`. Earlier commits also use `Tamirat-Petros` and `Tamirat Petros Ferede` with the same email. The global setting applies to future commits. Existing commit history has been left unchanged.
