@@ -43,13 +43,13 @@ Integrate Wakgari's parent screens into `lib/features/parent/`, remove the paren
 
 ## Verification output
 
-Verified on main at 3c9be5c with Flutter 3.47.7, Dart 3.13.5. After online package resolution stalled, dependencies were resolved with lutter pub get --offline.
+Verified on main at 3c9be5c with Flutter 3.47.7, Dart 3.13.5. After online package resolution stalled, dependencies were resolved with `flutter pub get --offline`.
 
-`	ext
+```text
 No issues found! (ran in 21.4s)
 00:15 +43: All tests passed!
-`
+```
 
 ## Git author identity
 
-Tamirat Petros's commits use 	amiratpetros22@gmail.com. The Git identity is set for future commits, and old history is unchanged.
+Tamirat Petros's commits use `tamiratpetros22@gmail.com`. The Git identity is set for future commits, and old history is unchanged.
