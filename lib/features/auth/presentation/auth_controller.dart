@@ -1,11 +1,21 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/firebase/firebase_config.dart';
+import '../data/firebase_auth_repository.dart';
 import '../data/in_memory_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/user.dart';
 
+final useFirebaseProvider = Provider<bool>(
+  (ref) =>
+      FirebaseConfig.fromEnvironment().isConfigured && Firebase.apps.isNotEmpty,
+);
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => InMemoryAuthRepository(),
+  (ref) => ref.watch(useFirebaseProvider)
+      ? FirebaseAuthRepository()
+      : InMemoryAuthRepository(),
 );
 
 final authControllerProvider =

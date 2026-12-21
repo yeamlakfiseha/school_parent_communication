@@ -11,3 +11,14 @@ build/
 # IDE files
 .idea/
 .vscode/
+
+# Firebase & environment secrets
+.env
+.env.*
+.firebase/
+firebase-debug.log
+firestore-debug.log
+android/app/google-services.json
+ios/Runner/GoogleServiceInfo.plist
+macos/Runner/GoogleServiceInfo.plist
+lib/firebase_options.dart

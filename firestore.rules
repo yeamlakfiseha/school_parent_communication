@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && userDoc().data.role == role;
+    }
+
+    function isStaff() {
+      return hasRole('teacher') || hasRole('schoolLeader') || hasRole('appAdmin');
+    }
+
+    function isAdminOrLeader() {
+      return hasRole('schoolLeader') || hasRole('appAdmin');
+    }
+
+    function isLinkedParent(studentId) {
+      let student = get(/databases/$(database)/documents/students/$(studentId));
+      return hasRole('parent') &&
+        student.data != null &&
+        request.auth.uid in student.data.parentIds;
+    }
+
+    // Users collection: users can read their own profile; admins manage all.
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdminOrLeader());
+      allow create, update, delete: if hasRole('appAdmin');
+    }
+
+    // Students collection: staff read all; parents read only linked children.
+    match /students/{studentId} {
+      allow read: if isStaff() ||
+        (hasRole('parent') && request.auth.uid in resource.data.parentIds);
+      allow create, update, delete: if isAdminOrLeader();
+    }
+
+    // Student-scoped school records: staff read/write; linked parents read only.
+    match /attendance/{recordId} {
+      allow read: if isStaff() || isLinkedParent(resource.data.studentId);
+      allow create, update, delete: if isStaff();
+    }
+
+    match /grades/{recordId} {
+      allow read: if isStaff() || isLinkedParent(resource.data.studentId);
+      allow create, update, delete: if isStaff();
+    }
+
+    match /behavior_reports/{recordId} {
+      allow read: if isStaff() || isLinkedParent(resource.data.studentId);
+      allow create, update, delete: if isStaff();
+    }
+
+    match /check_in_out/{recordId} {
+      allow read: if isStaff() || isLinkedParent(resource.data.studentId);
+      allow create, update, delete: if isStaff();
+    }
+
+    // School-wide announcements and schedule: all signed-in users read; staff write.
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    match /schedule/{itemId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isStaff();
+    }
+
+    // Messaging conversations and messages: only participants can read/write.
+    match /conversations/{conversationId} {
+      function isParticipant() {
+        return isSignedIn() && (
+          request.auth.uid == resource.data.parentId ||
+          request.auth.uid == resource.data.teacherId
+        );
+      }
+
+      allow read: if isParticipant();
+      allow create: if isSignedIn() && (
+        request.auth.uid == request.resource.data.parentId ||
+        request.auth.uid == request.resource.data.teacherId
+      );
+      allow update: if isParticipant();
+      allow delete: if hasRole('appAdmin');
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && (
+          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
+          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+        );
+        allow create: if isSignedIn() &&
+          request.auth.uid == request.resource.data.senderId && (
+            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
+            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+          );
+        allow update: if isSignedIn() && (
+          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
+          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+        );
+      }
+    }
+  }
+}
