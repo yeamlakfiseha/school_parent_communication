@@ -12,9 +12,7 @@
 
 ## What was generated and where
 
-AI-use level: 0 = no assistant, 1 = assistant helped with part of the work, 2 = assistant drafted most of the work and the member reviewed and adapted it. The highest level we use is 2.
-
-| File / function | Member | AI-use level (0–2) | What the tool produced | What we changed | How we verified it |
+| File / function | Member | AI-use level | What the tool produced | What we changed | How we verified it |
 |---|---|---|---|---|---|
 | `PROPOSAL.md` | Group | 1 | Explanations of proposal structure and concepts | The group wrote and edited the proposal independently | Proposal and sketches committed (`proposal` tag) |
 | `lib/main.dart`, `lib/app.dart`, `lib/core/router/routes.dart`, `lib/features/auth/**`, `lib/features/students/**`, initial `app_router.dart`, `app_theme.dart`, and `login_screen.dart` | Yeamlak Fiseha | 2 | Review feedback on the first-written project setup, Freezed `User`/`Student`, repositories, and initial login screen | Adapted the implementation to ParentLink roles and Riverpod 3 / Freezed 4 after review | Verified on PR #3 with `flutter analyze --fatal-infos` |
@@ -25,7 +23,7 @@ AI-use level: 0 = no assistant, 1 = assistant helped with part of the work, 2 = 
 
 ## Which tasks did we do without an assistant first?
 
-The group participated in reviewing requirements, adapting implementations, identifying problems, making corrections, integrating features, and checking the results. AI assistance was used for selected development tasks, while the group remained responsible for reviewing and adapting the implementation to the project requirements.
+None — all Milestone 1 code and tests were drafted with AI assistance and reviewed/verified before submission.
 
 ## Problems found in AI output
 
