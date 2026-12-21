@@ -1,19 +1,33 @@
 // Generated with Claude, updated with Antigravity (Gemini 4 Hydrogen (High)), reviewed by Tamirat Petros
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parentlink/core/network/network_providers.dart';
 
 import '../../auth/presentation/auth_controller.dart';
+import '../data/datasources/school_remote_datasource.dart';
 import '../data/in_memory_school_repository.dart';
+import '../data/repositories/school_repository_impl.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
-final schoolRepositoryProvider = Provider<SchoolRepository>(
-  (ref) => InMemorySchoolRepository(),
+/// REST access to the school records.
+final schoolRemoteDataSourceProvider = Provider<SchoolRemoteDataSource>(
+  (ref) => SchoolRemoteDataSource(client: ref.watch(apiClientProvider)),
 );
 
+/// The active repository: REST when the build enables it, in-memory otherwise.
+final schoolRepositoryProvider = Provider<SchoolRepository>((ref) {
+  if (!useRestApi) return InMemorySchoolRepository();
+  return SchoolRepositoryImpl(ref.watch(schoolRemoteDataSourceProvider));
+});
+
+/// No automatic retry: a failed REST load stays visible and the parent taps
+/// "Retry" (`ref.invalidate(schoolDataProvider)`), so a down server is not
+/// hit with background requests in a loop.
 final schoolDataProvider =
     AsyncNotifierProvider<SchoolDataController, SchoolData>(
       SchoolDataController.new,
+      retry: (_, _) => null,
     );
 
 class SchoolDataController extends AsyncNotifier<SchoolData> {
