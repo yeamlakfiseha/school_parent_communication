@@ -3,12 +3,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/presentation/auth_controller.dart';
-import '../data/in_memory_school_repository.dart';
+import '../data/local_school_repository.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
 final schoolRepositoryProvider = Provider<SchoolRepository>(
-  (ref) => InMemorySchoolRepository(),
+  (ref) => LocalSchoolRepository(store: FileSchoolDataStore()),
 );
 
 final schoolDataProvider =
@@ -17,9 +17,25 @@ final schoolDataProvider =
     );
 
 class SchoolDataController extends AsyncNotifier<SchoolData> {
+  Future<void> _pendingWrite = Future<void>.value();
+
   @override
   Future<SchoolData> build() =>
       ref.read(schoolRepositoryProvider).loadInitialData();
+
+  Future<void> _update(SchoolData Function(SchoolData) change) {
+    final operation = _pendingWrite
+        .then((_) async {
+          final next = change(state.requireValue);
+          await ref.read(schoolRepositoryProvider).save(next);
+          state = AsyncData(next);
+        })
+        .catchError((Object error, StackTrace stackTrace) {
+          state = AsyncError(error, stackTrace);
+        });
+    _pendingWrite = operation;
+    return operation;
+  }
 
   String _actorName(String fallback) {
     final user = ref.read(authControllerProvider).asData?.value;
@@ -27,14 +43,13 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     return user.name;
   }
 
-  void setAttendance(String studentId, AttendanceStatus status) {
+  Future<void> setAttendance(String studentId, AttendanceStatus status) {
     final today = DateTime.now();
-    final data = state.requireValue;
-    final remaining = data.attendance.where(
-      (item) => item.studentId != studentId || !_sameDay(item.date, today),
-    );
-    state = AsyncData(
-      data.copyWith(
+    return _update((data) {
+      final remaining = data.attendance.where(
+        (item) => item.studentId != studentId || !_sameDay(item.date, today),
+      );
+      return data.copyWith(
         attendance: [
           ...remaining,
           AttendanceRecord(
@@ -45,20 +60,19 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
             recordedBy: _actorName('Ms. Selam'),
           ),
         ],
-      ),
-    );
+      );
+    });
   }
 
-  void addGrade({
+  Future<void> addGrade({
     required String studentId,
     required String subject,
     required double score,
     String term = 'Term 1',
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         grades: [
           ...data.grades,
           GradeRecord(
@@ -75,15 +89,14 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addBehavior({
+  Future<void> addBehavior({
     required String studentId,
     required String description,
     required BehaviorSeverity severity,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         behaviorReports: [
           ...data.behaviorReports,
           BehaviorReport(
@@ -100,15 +113,14 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addAnnouncement({
+  Future<void> addAnnouncement({
     required String title,
     required String message,
     required String kind,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         announcements: [
           SchoolAnnouncement(
             id: 'n-${now.microsecondsSinceEpoch}',
@@ -124,16 +136,15 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addSchedule({
+  Future<void> addSchedule({
     required String title,
     required String description,
     required DateTime startDate,
     required DateTime endDate,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         schedule: [
           ScheduleItem(
             id: 'sc-${now.microsecondsSinceEpoch}',
@@ -148,11 +159,10 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void recordCheckIn(String studentId, {required bool checkedIn}) {
+  Future<void> recordCheckIn(String studentId, {required bool checkedIn}) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         checkInOut: [
           ...data.checkInOut,
           CheckInOutRecord(

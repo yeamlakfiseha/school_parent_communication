@@ -2,27 +2,49 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parentlink/features/school_data/data/local_school_repository.dart';
 import 'package:parentlink/features/school_data/domain/school_record.dart';
 import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
 
+class MemorySchoolDataStore implements SchoolDataStore {
+  String? value;
+
+  @override
+  Future<String?> read() async => value;
+
+  @override
+  Future<void> write(String value) async {
+    this.value = value;
+  }
+}
+
 void main() {
   late ProviderContainer container;
+  late MemorySchoolDataStore store;
 
   setUp(() async {
-    container = ProviderContainer();
+    store = MemorySchoolDataStore();
+    container = ProviderContainer(
+      overrides: [
+        schoolRepositoryProvider.overrideWith(
+          (ref) => LocalSchoolRepository(store: store),
+        ),
+      ],
+    );
     await container.read(schoolDataProvider.future);
   });
   tearDown(() => container.dispose());
 
-  test('loads the made-up school records from the in-memory repository', () {
+  test('loads and seeds school records when local storage is empty', () {
     final state = container.read(schoolDataProvider).requireValue;
     expect(state.attendance, isNotEmpty);
     expect(state.grades, isNotEmpty);
     expect(state.behaviorReports, isNotEmpty);
+    expect(store.value, isNotNull);
   });
 
-  test('teacher can change a student attendance status', () {
-    container
+  test('teacher attendance changes are saved to the repository', () async {
+    await container
         .read(schoolDataProvider.notifier)
         .setAttendance('s-101', AttendanceStatus.late);
     final today = DateTime.now();
@@ -39,30 +61,32 @@ void main() {
         );
     expect(todayRecords, hasLength(1));
     expect(todayRecords.first.status, AttendanceStatus.late);
+    expect(store.value, contains('"late"'));
   });
 
-  test('teacher can add a grade to the in-memory records', () {
+  test('teacher can add and persist a grade', () async {
     final before = container
         .read(schoolDataProvider)
         .requireValue
         .grades
         .length;
-    container
+    await container
         .read(schoolDataProvider.notifier)
         .addGrade(studentId: 's-103', subject: 'Chemistry', score: 87);
     final grades = container.read(schoolDataProvider).requireValue.grades;
     expect(grades, hasLength(before + 1));
     expect(grades.last.subject, 'Chemistry');
     expect(grades.last.score, 87);
+    expect(store.value, contains('Chemistry'));
   });
 
-  test('teacher can add a behavior report', () {
+  test('teacher can add a behavior report', () async {
     final before = container
         .read(schoolDataProvider)
         .requireValue
         .behaviorReports
         .length;
-    container
+    await container
         .read(schoolDataProvider.notifier)
         .addBehavior(
           studentId: 's-104',
@@ -78,13 +102,13 @@ void main() {
     expect(reports.last.description, 'Shared class materials.');
   });
 
-  test('school leader can add an announcement to the feed', () {
+  test('school leader can add an announcement to the feed', () async {
     final before = container
         .read(schoolDataProvider)
         .requireValue
         .announcements
         .length;
-    container
+    await container
         .read(schoolDataProvider.notifier)
         .addAnnouncement(
           title: 'Reading day',
@@ -98,4 +122,25 @@ void main() {
     expect(announcements, hasLength(before + 1));
     expect(announcements.first.title, 'Reading day');
   });
+
+  test('stored data is available from a new repository instance', () async {
+    await container
+        .read(schoolDataProvider.notifier)
+        .addGrade(studentId: 's-101', subject: 'Physics', score: 91);
+
+    final reopenedRepository = LocalSchoolRepository(store: store);
+    final restored = await reopenedRepository.loadInitialData();
+
+    expect(restored.grades.any((grade) => grade.subject == 'Physics'), isTrue);
+    expect(restored.grades.last.score, 91);
+  });
+
+  test(
+    'malformed or unknown stored data is surfaced as a format error',
+    () async {
+      store.value = '{"schemaVersion":2}';
+      final repository = LocalSchoolRepository(store: store);
+      await expectLater(repository.loadInitialData(), throwsFormatException);
+    },
+  );
 }

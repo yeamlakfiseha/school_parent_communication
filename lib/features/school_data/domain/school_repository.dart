@@ -38,4 +38,6 @@ class SchoolData {
 
 abstract interface class SchoolRepository {
   Future<SchoolData> loadInitialData();
+
+  Future<void> save(SchoolData data);
 }

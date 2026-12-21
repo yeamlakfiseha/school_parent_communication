@@ -4,8 +4,19 @@ import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
 class InMemorySchoolRepository implements SchoolRepository {
+  SchoolData? _data;
+
   @override
   Future<SchoolData> loadInitialData() async {
+    return _data ??= _seedData();
+  }
+
+  @override
+  Future<void> save(SchoolData data) async {
+    _data = data;
+  }
+
+  SchoolData _seedData() {
     final now = DateTime.now();
     return SchoolData(
       attendance: [
