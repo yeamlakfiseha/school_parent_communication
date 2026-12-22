@@ -3,6 +3,7 @@ import 'package:parentlink/core/network/api_client.dart';
 import 'package:parentlink/core/network/api_exception.dart';
 import 'package:parentlink/features/school_data/data/datasources/school_remote_datasource.dart';
 import 'package:parentlink/features/school_data/data/repositories/school_repository_impl.dart';
+import 'package:parentlink/features/school_data/domain/school_repository.dart';
 import 'package:parentlink/features/school_data/domain/school_record.dart';
 
 class _StubApiClient implements ApiClient {
@@ -10,6 +11,15 @@ class _StubApiClient implements ApiClient {
 
   final Object? body;
   final ApiException? failure;
+  final posts = <(String, Object?)>[];
+
+  @override
+  Future<Object?> postJson(String path, Object? body) async {
+    posts.add((path, body));
+    final error = failure;
+    if (error != null) throw error;
+    return null;
+  }
 
   @override
   Future<Object?> getJson(String path, {Map<String, String>? query}) async {
@@ -62,6 +72,33 @@ void main() {
             .having((error) => error.canRetry, 'canRetry', isTrue),
       ),
     );
+  });
+
+  test('implements the shared contract, so save reaches the server', () async {
+    final client = _StubApiClient(
+      body: {
+        'grades': [
+          {
+            'id': 'g1',
+            'studentId': 's-101',
+            'subject': 'Mathematics',
+            'score': 88,
+            'term': 'Term 1',
+            'date': '2026-12-18T00:00:00.000',
+            'recordedBy': 'Ms. Selam',
+          },
+        ],
+      },
+    );
+    final SchoolRepository repository = SchoolRepositoryImpl(
+      SchoolRemoteDataSource(client: client),
+    );
+
+    final data = await repository.loadInitialData();
+    await repository.save(data);
+
+    expect(client.posts.single.$1, '/api/school-data');
+    expect((client.posts.single.$2 as Map)['grades'], hasLength(1));
   });
 
   test('passes a bad response up as a bad response', () async {

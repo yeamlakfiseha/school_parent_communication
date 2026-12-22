@@ -16,4 +16,7 @@ class SchoolRepositoryImpl implements SchoolRepository {
 
   @override
   Future<SchoolData> loadInitialData() => _remote.fetchSchoolData();
+
+  @override
+  Future<void> save(SchoolData data) => _remote.saveSchoolData(data);
 }

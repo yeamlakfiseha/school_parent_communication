@@ -10,6 +10,7 @@ void main() {
   late String baseUrl;
   late HttpApiClient client;
   final requests = <Uri>[];
+  final authorization = <String?>[];
 
   Future<void> startServer({
     int status = 200,
@@ -31,7 +32,10 @@ void main() {
     );
   }
 
-  setUp(requests.clear);
+  setUp(() {
+    requests.clear();
+    authorization.clear();
+  });
 
   tearDown(() async {
     client.close();
@@ -167,5 +171,96 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('authentication', () {
+    Future<HttpApiClient> clientWithToken(String? token) async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        authorization.add(
+          request.headers.value(HttpHeaders.authorizationHeader),
+        );
+        request.response.write('{"ok":true}');
+        await request.response.close();
+      });
+      final authClient = HttpApiClient(
+        baseUrl: 'http://${server.address.address}:${server.port}',
+        readToken: () async => token,
+      );
+      addTearDown(authClient.close);
+      return authClient;
+    }
+
+    test('sends the token as a bearer header', () async {
+      final authClient = await clientWithToken('session-token');
+
+      await authClient.getJson('/api/school-data');
+
+      expect(authorization.single, 'Bearer session-token');
+    });
+
+    test('sends no authorization header without a token', () async {
+      final authClient = await clientWithToken(null);
+
+      await authClient.getJson('/api/school-data');
+
+      expect(authorization.single, isNull);
+    });
+  });
+
+  group('POST', () {
+    test('sends a JSON body and accepts an empty 204 answer', () async {
+      final bodies = <String>[];
+      String? contentType;
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        contentType = request.headers.contentType?.mimeType;
+        bodies.add(await utf8.decoder.bind(request).join());
+        request.response.statusCode = 204;
+        await request.response.close();
+      });
+      final postClient = HttpApiClient(
+        baseUrl: 'http://${server.address.address}:${server.port}',
+      );
+      addTearDown(postClient.close);
+
+      final answer = await postClient.postJson('/api/school-data', {
+        'grades': [
+          {'id': 'g1'},
+        ],
+      });
+
+      expect(answer, isNull);
+      expect(contentType, 'application/json');
+      expect(jsonDecode(bodies.single), {
+        'grades': [
+          {'id': 'g1'},
+        ],
+      });
+    });
+
+    test('maps an error status on POST to server', () async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await utf8.decoder.bind(request).join();
+        request.response.statusCode = 500;
+        await request.response.close();
+      });
+      final postClient = HttpApiClient(
+        baseUrl: 'http://${server.address.address}:${server.port}',
+      );
+      addTearDown(postClient.close);
+
+      expect(
+        postClient.postJson('/api/school-data', {}),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.kind,
+            'kind',
+            ApiFailureKind.server,
+          ),
+        ),
+      );
+    });
   });
 }

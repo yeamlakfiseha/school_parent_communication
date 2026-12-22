@@ -15,6 +15,13 @@ class _StubApiClient implements ApiClient {
   final ApiException? failure;
 
   @override
+  Future<Object?> postJson(String path, Object? body) async {
+    final error = failure;
+    if (error != null) throw error;
+    return null;
+  }
+
+  @override
   Future<Object?> getJson(String path, {Map<String, String>? query}) async {
     final error = failure;
     if (error != null) throw error;

@@ -27,6 +27,9 @@ class _FakeSchoolRepository implements SchoolRepository {
 
   @override
   Future<SchoolData> loadInitialData() async => data;
+
+  @override
+  Future<void> save(SchoolData data) async {}
 }
 
 Future<ProviderContainer> _signedInContainer({

@@ -30,4 +30,22 @@ class SchoolRemoteDataSource {
     final body = await _client.getJson(recordsPath);
     return SchoolDataResponse.fromBody(body).toDomain();
   }
+
+  /// Writes every record back to the same endpoint with `POST`.
+  ///
+  /// The body uses the six list names the app already reads, so one route
+  /// serves reads and writes. The backend must accept this route; see
+  /// `docs/rest-api.md`.
+  Future<void> saveSchoolData(SchoolData data) async {
+    await _client.postJson(recordsPath, {
+      'attendance': [for (final item in data.attendance) item.toJson()],
+      'grades': [for (final item in data.grades) item.toJson()],
+      'behaviorReports': [
+        for (final item in data.behaviorReports) item.toJson(),
+      ],
+      'checkInOut': [for (final item in data.checkInOut) item.toJson()],
+      'announcements': [for (final item in data.announcements) item.toJson()],
+      'schedule': [for (final item in data.schedule) item.toJson()],
+    });
+  }
 }

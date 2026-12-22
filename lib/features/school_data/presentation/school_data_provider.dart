@@ -15,11 +15,35 @@ final schoolRemoteDataSourceProvider = Provider<SchoolRemoteDataSource>(
   (ref) => SchoolRemoteDataSource(client: ref.watch(apiClientProvider)),
 );
 
-/// The active repository: REST when the build enables it, in-memory otherwise.
-final schoolRepositoryProvider = Provider<SchoolRepository>((ref) {
-  if (!useRestApi) return InMemorySchoolRepository();
-  return SchoolRepositoryImpl(ref.watch(schoolRemoteDataSourceProvider));
-});
+/// Every source the app can read school data from.
+///
+/// The list is the agreed contract between #19 (REST), #16 (local storage) and
+/// #20 (Firebase). Each one adds a value here and a case in
+/// [schoolRepositoryProvider]. No other file chooses a source, and `main.dart`
+/// never overrides this provider.
+enum SchoolDataSourceKind {
+  /// Reads from the Express API when `USE_REST_API` is true.
+  restApi,
+
+  /// Demo data held in memory. Default for tests and the offline walkthrough.
+  inMemory,
+}
+
+/// Which source is active. Override it in a test to pin a source.
+final schoolDataSourceProvider = Provider<SchoolDataSourceKind>(
+  (ref) =>
+      useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.inMemory,
+);
+
+/// The active repository. This is the only place that picks a source.
+final schoolRepositoryProvider = Provider<SchoolRepository>(
+  (ref) => switch (ref.watch(schoolDataSourceProvider)) {
+    SchoolDataSourceKind.restApi => SchoolRepositoryImpl(
+      ref.watch(schoolRemoteDataSourceProvider),
+    ),
+    SchoolDataSourceKind.inMemory => InMemorySchoolRepository(),
+  },
+);
 
 /// No automatic retry: a failed REST load stays visible and the parent taps
 /// "Retry" (`ref.invalidate(schoolDataProvider)`), so a down server is not

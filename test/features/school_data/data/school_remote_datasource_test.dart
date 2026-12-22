@@ -13,6 +13,15 @@ class _FakeApiClient implements ApiClient {
   final Object? body;
   ApiException? failure;
   final paths = <String>[];
+  final posts = <(String, Object?)>[];
+
+  @override
+  Future<Object?> postJson(String path, Object? body) async {
+    posts.add((path, body));
+    final error = failure;
+    if (error != null) throw error;
+    return null;
+  }
 
   @override
   Future<Object?> getJson(String path, {Map<String, String>? query}) async {

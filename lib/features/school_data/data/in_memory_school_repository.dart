@@ -4,8 +4,18 @@ import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
 class InMemorySchoolRepository implements SchoolRepository {
+  /// Data written with [save]. `null` means the demo set is active.
+  SchoolData? _saved;
+
   @override
-  Future<SchoolData> loadInitialData() async {
+  Future<SchoolData> loadInitialData() async => _saved ?? _demoData();
+
+  @override
+  Future<void> save(SchoolData data) async {
+    _saved = data;
+  }
+
+  SchoolData _demoData() {
     final now = DateTime.now();
     return SchoolData(
       attendance: [
