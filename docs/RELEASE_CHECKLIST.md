@@ -21,3 +21,13 @@
 - [ ] Check contrast in supported themes and avoid color-only status cues.
 - [ ] Verify touch target sizes and retry actions on a real device.
 - [ ] Record the platform, assistive technology and any issues found.
+
+## QA pass
+
+On Windows, Flutter 3.47.9, the automated sign-in widget check passed with
+1.8× text scaling. It checks the email and password labels and the sign-in
+button height. This covers one screen only.
+
+The analyzer and 50 tests passed on the QA branch. The release commit,
+course Flutter version, live backend, keyboard navigation, screen readers,
+contrast and device checks remain pending. Record results here after testing.

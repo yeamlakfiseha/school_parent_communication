@@ -1,27 +1,24 @@
 # QA coverage report
 
-The verification run used Flutter 3.47.7 and Dart 3.13.5 on the QA working
-tree based on `551adb4`. Package resolution used `flutter pub get --offline`
-after the online attempt stalled.
+The updated QA branch was tested on Windows with Flutter 3.47.9 and Dart
+3.13.7. This differs from the course's requested Flutter 3.47.7. Repeat the
+checks with the course version on the final integrated commit.
 
 | Check | Result |
 |---|---|
 | `flutter analyze --fatal-infos` | No issues found |
-| `flutter test --coverage` | 53 tests passed |
-| Lines in the emitted LCOV report | 1,992 / 2,444 (81.51%) |
-| Lines excluding generated `.g.dart` and `.freezed.dart` files | 1,946 / 2,329 (83.56%) |
+| `flutter test --coverage` | 50 tests passed |
+| Lines in the emitted LCOV report | 1,912 / 2,422 (78.94%) |
+| Lines excluding generated `.g.dart` and `.freezed.dart` files | 1,912 / 2,307 (82.88%) |
 
 The raw report is in [coverage/lcov.info](../coverage/lcov.info).
 Percentages count lines with a positive execution count in the emitted
 report. Files absent from LCOV are not included in the denominator.
 
-The suite covers role sign-in and navigation, teacher reports and attendance,
-parent child access, messaging, leader announcements and admin accounts.
-It also exercises school-data loading, empty, success, error and retry states.
-The Firestore adapter uses an injected fake. Live authentication and Firebase
-security rules still require integration testing. REST integration is
-maintained separately.
+The suite covers role navigation, school-data states, teacher and parent
+workflows, messaging, and leader and administrator workflows. The sign-in
+widget test checks labels and button height at a larger text scale.
 
-Priorities for further coverage include the community screen and untested
-admin and leadership paths. Rebuild the report with
-`flutter test --coverage` after changes.
+These results apply to this QA branch. The Firebase and REST PRs have
+separate implementations and tests. After integration, rerun coverage and
+verify live services, Firestore rules and device accessibility separately.

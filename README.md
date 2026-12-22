@@ -5,51 +5,44 @@ screens for parents, teachers, school leaders and administrators.
 
 ## Setup
 
-1. Install Flutter **3.47.7** (Dart **3.13.5**) and put its `bin` directory on
-   your PATH. Check `flutter --version` and `flutter doctor`.
-2. Clone this repository and open a terminal in its root.
+1. Install the course version of Flutter (3.47.7) and check `flutter doctor`.
+2. Clone the repository and open a terminal in its root.
 3. Run `flutter pub get`.
 4. Run `flutter analyze --fatal-infos` and `flutter test`.
+5. Run `flutter run` on a configured device or emulator.
 
-## Run the demo
+The repository may need platform runner files for your target. Generate them
+locally with `flutter create --platforms=android .` for Android, or substitute
+the required platform. Review generated changes before committing.
 
-The repository does not include platform runner directories. To run on the
-web, generate the web runner in your local checkout with
-`flutter create --platforms=web .`, then run `flutter run -d chrome` with
-Chrome installed. Review the generated changes before committing anything.
-For other targets, generate the corresponding runner and follow the platform
-setup reported by `flutter doctor`.
+For the in-memory demo, choose a sample account or enter
+`parent@parentlink.test`, `teacher@parentlink.test`,
+`leader@parentlink.test` or `admin@parentlink.test` with a nonempty password.
+Demo sign-in is intended for local walkthroughs.
 
-Sign in with a demo email such as `parent@parentlink.test`,
-`teacher@parentlink.test`, `leader@parentlink.test` or
-`admin@parentlink.test` and any nonempty password. The demo uses in-memory
-data and resets on restart. It does not provide production authentication.
+## Milestone 2 data sources
+
+The local persistence, REST and Firebase changes are being integrated in
+separate PRs. After integration, follow the selected source's configuration
+and verify the provider wiring on the release commit.
+
+- Local storage uses the application support directory and a versioned JSON
+  snapshot. Verify changes by closing and reopening the app.
+- REST configuration uses `USE_REST_API` and `API_BASE_URL` build defines.
+  See `docs/rest-api.md` on the REST branch for the expected endpoint and
+  Android emulator address.
+- Firebase configuration uses build defines for the project options. See
+  `docs/firebase-setup.md` on the Firebase branch for setup and rules.
+  Keep private credentials out of source control.
 
 ## Testing
 
-Run `flutter test --coverage` to produce `coverage/lcov.info`. See
-[`docs/TEST_COVERAGE.md`](docs/TEST_COVERAGE.md) for the recorded summary.
-Tests use local data and injected fakes. They do not contact live services.
-
-## Remote school data
-
-`FirebaseSchoolRepository` accepts a callback that reads a Firestore
-document using the application's authenticated client. It decodes a
-document with list fields `attendance`, `grades`,
-`behaviorReports`, `checkInOut`, `announcements` and `schedule`.
-Records use the JSON formats defined by the models in
-`lib/features/school_data/domain/school_record.dart`.
-The Firestore reader must convert SDK timestamp values to ISO 8601 strings
-before returning the document.
-
-The adapter is not wired into the demo. A deployment must supply the
-authenticated Firestore client, configure its backend and access rules, and
-verify it in a separate integration environment. A missing Firestore document
-yields empty data. Invalid documents surface as errors. REST integration and
-its tests are maintained separately.
+Run `flutter test --coverage` to generate `coverage/lcov.info`.
+See [the QA report](docs/TEST_COVERAGE.md) for the recorded branch run and its
+limitations. Tests using fakes do not verify live services or deployed rules.
 
 ## Release checks
 
-Use [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) before release.
-Record verification against the exact commit and Flutter version in
+Use the [release and accessibility checklist](docs/RELEASE_CHECKLIST.md).
+Record verification against the exact release commit and Flutter version in
 `MILESTONE.md`.
