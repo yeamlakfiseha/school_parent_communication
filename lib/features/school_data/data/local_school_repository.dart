@@ -8,7 +8,7 @@ import 'in_memory_school_repository.dart';
 export 'school_data_store.dart' show FileSchoolDataStore, SchoolDataStore;
 
 /// School repository that restores and saves records from local JSON storage.
-class LocalSchoolRepository implements WritableSchoolRepository {
+class LocalSchoolRepository implements SchoolRepository {
   LocalSchoolRepository({
     required SchoolDataStore store,
     SchoolRepository? seedRepository,

@@ -20,7 +20,7 @@ class _FixedLinks extends ParentChildLinksController {
   Map<String, List<String>> build() => links;
 }
 
-class _FakeSchoolRepository implements WritableSchoolRepository {
+class _FakeSchoolRepository implements SchoolRepository {
   _FakeSchoolRepository(this.data);
 
   final SchoolData data;
@@ -39,6 +39,8 @@ Future<ProviderContainer> _signedInContainer({
 }) async {
   final container = ProviderContainer(
     overrides: [
+      // Tests have no local storage plugin, so they pin the in-memory source.
+      schoolDataSourceProvider.overrideWithValue(SchoolDataSourceKind.inMemory),
       if (links != null)
         parentChildLinksProvider.overrideWith(() => _FixedLinks(links)),
       if (now != null) nowProvider.overrideWithValue(now),

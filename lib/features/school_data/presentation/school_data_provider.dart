@@ -1,19 +1,63 @@
 // Generated with Claude, updated with Antigravity (Gemini 4 Hydrogen (High)), reviewed by Tamirat Petros
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parentlink/core/network/network_providers.dart';
 
 import '../../auth/presentation/auth_controller.dart';
+import '../data/datasources/school_remote_datasource.dart';
 import '../data/in_memory_school_repository.dart';
+import '../data/local_school_repository.dart';
+import '../data/repositories/school_repository_impl.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
-final schoolRepositoryProvider = Provider<SchoolRepository>(
-  (ref) => InMemorySchoolRepository(),
+/// REST access to the school records.
+final schoolRemoteDataSourceProvider = Provider<SchoolRemoteDataSource>(
+  (ref) => SchoolRemoteDataSource(client: ref.watch(apiClientProvider)),
 );
 
+/// Every source the app can read school data from.
+///
+/// The list is the agreed contract between #19 (REST), #16 (local storage) and
+/// #20 (Firebase). Each one adds a value here and a case in
+/// [schoolRepositoryProvider]. No other file chooses a source, and `main.dart`
+/// never overrides this provider.
+enum SchoolDataSourceKind {
+  /// Reads from the Express API when `USE_REST_API` is true.
+  restApi,
+
+  /// Saves records in local storage (#16). Default when REST is off.
+  local,
+
+  /// Demo data held in memory. Default for tests and the offline walkthrough.
+  inMemory,
+}
+
+/// Which source is active. Override it in a test to pin a source.
+final schoolDataSourceProvider = Provider<SchoolDataSourceKind>(
+  (ref) => useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.local,
+);
+
+/// The active repository. This is the only place that picks a source.
+final schoolRepositoryProvider = Provider<SchoolRepository>(
+  (ref) => switch (ref.watch(schoolDataSourceProvider)) {
+    SchoolDataSourceKind.restApi => SchoolRepositoryImpl(
+      ref.watch(schoolRemoteDataSourceProvider),
+    ),
+    SchoolDataSourceKind.local => LocalSchoolRepository(
+      store: FileSchoolDataStore(),
+    ),
+    SchoolDataSourceKind.inMemory => InMemorySchoolRepository(),
+  },
+);
+
+/// No automatic retry: a failed REST load stays visible and the parent taps
+/// "Retry" (`ref.invalidate(schoolDataProvider)`), so a down server is not
+/// hit with background requests in a loop.
 final schoolDataProvider =
     AsyncNotifierProvider<SchoolDataController, SchoolData>(
       SchoolDataController.new,
+      retry: (_, _) => null,
     );
 
 class SchoolDataController extends AsyncNotifier<SchoolData> {
@@ -26,11 +70,7 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
   Future<void> _update(SchoolData Function(SchoolData) change) {
     final operation = _pendingWrite.then((_) async {
       final next = change(state.requireValue);
-      final repository = ref.read(schoolRepositoryProvider);
-      if (repository is! SchoolDataWriter) {
-        throw UnsupportedError('This school data repository is read-only.');
-      }
-      await (repository as SchoolDataWriter).save(next);
+      await ref.read(schoolRepositoryProvider).save(next);
       state = AsyncData(next);
     });
     // A failed save must not block the next one.

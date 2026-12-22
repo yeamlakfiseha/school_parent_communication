@@ -33,6 +33,10 @@ class _ReadOnlySchoolRepository implements SchoolRepository {
 
   @override
   Future<SchoolData> loadInitialData() async => data;
+
+  @override
+  Future<void> save(SchoolData data) =>
+      Future<void>.error(UnsupportedError('This source is read-only.'));
 }
 
 void main() {
