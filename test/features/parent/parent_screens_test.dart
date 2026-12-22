@@ -39,6 +39,8 @@ Future<ProviderContainer> _signedInContainer({
 }) async {
   final container = ProviderContainer(
     overrides: [
+      // Tests have no local storage plugin, so they pin the in-memory source.
+      schoolDataSourceProvider.overrideWithValue(SchoolDataSourceKind.inMemory),
       if (links != null)
         parentChildLinksProvider.overrideWith(() => _FixedLinks(links)),
       if (now != null) nowProvider.overrideWithValue(now),

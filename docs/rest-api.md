@@ -154,14 +154,18 @@ now, so #16 does not change the interface or the REST class when it adds writes.
 One place chooses the source: `schoolRepositoryProvider` in
 `lib/features/school_data/presentation/school_data_provider.dart`. It reads
 `schoolDataSourceProvider`, which returns `SchoolDataSourceKind.restApi` when
-`USE_REST_API` is true and `SchoolDataSourceKind.inMemory` otherwise.
+`USE_REST_API` is true and `SchoolDataSourceKind.local` otherwise. The `local`
+value comes from #16 and saves records in local storage.
 
 Rules agreed for #16 and #20:
 
-1. `main.dart` never selects a source. It only starts the app.
+1. `main.dart` never selects a source and never overrides
+   `schoolRepositoryProvider`. It only starts the app. The provider picks the
+   source, so REST can run when `USE_REST_API` is true.
 2. A new source adds one `SchoolDataSourceKind` value and one `switch` case.
    It does not edit the screens or the provider that loads the data.
-3. Tests override `schoolDataSourceProvider`, so a test pins its source.
+3. Tests override `schoolDataSourceProvider` with `inMemory`, because the test
+   host has no local storage plugin.
 4. Local storage (#16) and Firebase (#20) come after this change and do not
    change the REST files.
 

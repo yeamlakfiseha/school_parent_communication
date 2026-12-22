@@ -4,6 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parentlink/features/school_data/data/in_memory_school_repository.dart';
+import 'package:parentlink/features/school_data/data/local_school_repository.dart';
 import 'package:parentlink/features/school_data/data/repositories/school_repository_impl.dart';
 import 'package:parentlink/features/school_data/domain/school_repository.dart';
 import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
@@ -38,6 +39,20 @@ void main() {
     expect(
       container.read(schoolRepositoryProvider),
       isA<InMemorySchoolRepository>(),
+    );
+  });
+
+  test('picks local storage when REST is off', () {
+    final container = ProviderContainer(
+      overrides: [
+        schoolDataSourceProvider.overrideWithValue(SchoolDataSourceKind.local),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(schoolRepositoryProvider),
+      isA<LocalSchoolRepository>(),
     );
   });
 

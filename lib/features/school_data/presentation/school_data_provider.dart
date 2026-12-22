@@ -6,6 +6,7 @@ import 'package:parentlink/core/network/network_providers.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/datasources/school_remote_datasource.dart';
 import '../data/in_memory_school_repository.dart';
+import '../data/local_school_repository.dart';
 import '../data/repositories/school_repository_impl.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
@@ -25,14 +26,16 @@ enum SchoolDataSourceKind {
   /// Reads from the Express API when `USE_REST_API` is true.
   restApi,
 
+  /// Saves records in local storage (#16). Default when REST is off.
+  local,
+
   /// Demo data held in memory. Default for tests and the offline walkthrough.
   inMemory,
 }
 
 /// Which source is active. Override it in a test to pin a source.
 final schoolDataSourceProvider = Provider<SchoolDataSourceKind>(
-  (ref) =>
-      useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.inMemory,
+  (ref) => useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.local,
 );
 
 /// The active repository. This is the only place that picks a source.
@@ -40,6 +43,9 @@ final schoolRepositoryProvider = Provider<SchoolRepository>(
   (ref) => switch (ref.watch(schoolDataSourceProvider)) {
     SchoolDataSourceKind.restApi => SchoolRepositoryImpl(
       ref.watch(schoolRemoteDataSourceProvider),
+    ),
+    SchoolDataSourceKind.local => LocalSchoolRepository(
+      store: FileSchoolDataStore(),
     ),
     SchoolDataSourceKind.inMemory => InMemorySchoolRepository(),
   },
@@ -55,9 +61,22 @@ final schoolDataProvider =
     );
 
 class SchoolDataController extends AsyncNotifier<SchoolData> {
+  Future<void> _pendingWrite = Future<void>.value();
+
   @override
   Future<SchoolData> build() =>
       ref.read(schoolRepositoryProvider).loadInitialData();
+
+  Future<void> _update(SchoolData Function(SchoolData) change) {
+    final operation = _pendingWrite.then((_) async {
+      final next = change(state.requireValue);
+      await ref.read(schoolRepositoryProvider).save(next);
+      state = AsyncData(next);
+    });
+    // A failed save must not block the next one.
+    _pendingWrite = operation.then<void>((_) {}, onError: (_, _) {});
+    return operation;
+  }
 
   String _actorName(String fallback) {
     final user = ref.read(authControllerProvider).asData?.value;
@@ -65,14 +84,13 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     return user.name;
   }
 
-  void setAttendance(String studentId, AttendanceStatus status) {
+  Future<void> setAttendance(String studentId, AttendanceStatus status) {
     final today = DateTime.now();
-    final data = state.requireValue;
-    final remaining = data.attendance.where(
-      (item) => item.studentId != studentId || !_sameDay(item.date, today),
-    );
-    state = AsyncData(
-      data.copyWith(
+    return _update((data) {
+      final remaining = data.attendance.where(
+        (item) => item.studentId != studentId || !_sameDay(item.date, today),
+      );
+      return data.copyWith(
         attendance: [
           ...remaining,
           AttendanceRecord(
@@ -83,20 +101,19 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
             recordedBy: _actorName('Ms. Selam'),
           ),
         ],
-      ),
-    );
+      );
+    });
   }
 
-  void addGrade({
+  Future<void> addGrade({
     required String studentId,
     required String subject,
     required double score,
     String term = 'Term 1',
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         grades: [
           ...data.grades,
           GradeRecord(
@@ -113,15 +130,14 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addBehavior({
+  Future<void> addBehavior({
     required String studentId,
     required String description,
     required BehaviorSeverity severity,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         behaviorReports: [
           ...data.behaviorReports,
           BehaviorReport(
@@ -138,15 +154,14 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addAnnouncement({
+  Future<void> addAnnouncement({
     required String title,
     required String message,
     required String kind,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         announcements: [
           SchoolAnnouncement(
             id: 'n-${now.microsecondsSinceEpoch}',
@@ -162,16 +177,15 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void addSchedule({
+  Future<void> addSchedule({
     required String title,
     required String description,
     required DateTime startDate,
     required DateTime endDate,
   }) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         schedule: [
           ScheduleItem(
             id: 'sc-${now.microsecondsSinceEpoch}',
@@ -186,11 +200,10 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
     );
   }
 
-  void recordCheckIn(String studentId, {required bool checkedIn}) {
+  Future<void> recordCheckIn(String studentId, {required bool checkedIn}) {
     final now = DateTime.now();
-    final data = state.requireValue;
-    state = AsyncData(
-      data.copyWith(
+    return _update(
+      (data) => data.copyWith(
         checkInOut: [
           ...data.checkInOut,
           CheckInOutRecord(

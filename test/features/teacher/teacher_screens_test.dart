@@ -4,9 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parentlink/app.dart';
+import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
 
 Future<void> _signInAsTeacher(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: ParentLinkApp()));
+  // Tests have no local storage plugin, so they pin the in-memory source.
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        schoolDataSourceProvider.overrideWithValue(
+          SchoolDataSourceKind.inMemory,
+        ),
+      ],
+      child: const ParentLinkApp(),
+    ),
+  );
   await tester.pumpAndSettle();
 
   await tester.enterText(
