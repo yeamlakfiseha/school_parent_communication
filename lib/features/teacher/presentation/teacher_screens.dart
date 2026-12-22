@@ -166,9 +166,16 @@ class _StudentAttendanceRow extends ConsumerWidget {
               ],
               selected: {record?.status ?? AttendanceStatus.present},
               showSelectedIcon: false,
-              onSelectionChanged: (values) => ref
-                  .read(schoolDataProvider.notifier)
-                  .setAttendance(studentId, values.first),
+              onSelectionChanged: (values) async {
+                try {
+                  await ref
+                      .read(schoolDataProvider.notifier)
+                      .setAttendance(studentId, values.first);
+                } catch (_) {
+                  if (!context.mounted) return;
+                  _showMessage(context, 'Could not save attendance.');
+                }
+              },
             ),
           ],
         ),
@@ -316,7 +323,7 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                     child: FilledButton.icon(
                       onPressed: selectedStudentId == null
                           ? null
-                          : () {
+                          : () async {
                               if (_isGrade) {
                                 final score = double.tryParse(_score.text);
                                 if (_subject.text.trim().isEmpty ||
@@ -329,13 +336,23 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                                   );
                                   return;
                                 }
-                                ref
-                                    .read(schoolDataProvider.notifier)
-                                    .addGrade(
-                                      studentId: selectedStudentId,
-                                      subject: _subject.text.trim(),
-                                      score: score,
-                                    );
+                                try {
+                                  await ref
+                                      .read(schoolDataProvider.notifier)
+                                      .addGrade(
+                                        studentId: selectedStudentId,
+                                        subject: _subject.text.trim(),
+                                        score: score,
+                                      );
+                                } catch (_) {
+                                  if (!mounted) return;
+                                  _showMessage(
+                                    context,
+                                    'Could not save grade.',
+                                  );
+                                  return;
+                                }
+                                if (!mounted) return;
                                 _score.clear();
                               } else {
                                 if (_description.text.trim().isEmpty) {
@@ -345,13 +362,23 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                                   );
                                   return;
                                 }
-                                ref
-                                    .read(schoolDataProvider.notifier)
-                                    .addBehavior(
-                                      studentId: selectedStudentId,
-                                      description: _description.text.trim(),
-                                      severity: _severity,
-                                    );
+                                try {
+                                  await ref
+                                      .read(schoolDataProvider.notifier)
+                                      .addBehavior(
+                                        studentId: selectedStudentId,
+                                        description: _description.text.trim(),
+                                        severity: _severity,
+                                      );
+                                } catch (_) {
+                                  if (!mounted) return;
+                                  _showMessage(
+                                    context,
+                                    'Could not save behavior note.',
+                                  );
+                                  return;
+                                }
+                                if (!mounted) return;
                                 _description.clear();
                               }
                               _showMessage(
@@ -473,13 +500,23 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                     child: FilledButton.icon(
                       onPressed: selectedStudentId == null
                           ? null
-                          : () {
-                              ref
-                                  .read(schoolDataProvider.notifier)
-                                  .recordCheckIn(
-                                    selectedStudentId,
-                                    checkedIn: _checkedIn,
-                                  );
+                          : () async {
+                              try {
+                                await ref
+                                    .read(schoolDataProvider.notifier)
+                                    .recordCheckIn(
+                                      selectedStudentId,
+                                      checkedIn: _checkedIn,
+                                    );
+                              } catch (_) {
+                                if (!mounted) return;
+                                _showMessage(
+                                  context,
+                                  'Could not save check-in record.',
+                                );
+                                return;
+                              }
+                              if (!mounted) return;
                               _showMessage(context, 'Check-in record added.');
                             },
                       icon: const Icon(Icons.qr_code_scanner),

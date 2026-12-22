@@ -24,16 +24,13 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
       ref.read(schoolRepositoryProvider).loadInitialData();
 
   Future<void> _update(SchoolData Function(SchoolData) change) {
-    final operation = _pendingWrite
-        .then((_) async {
-          final next = change(state.requireValue);
-          await ref.read(schoolRepositoryProvider).save(next);
-          state = AsyncData(next);
-        })
-        .catchError((Object error, StackTrace stackTrace) {
-          state = AsyncError(error, stackTrace);
-        });
-    _pendingWrite = operation;
+    final operation = _pendingWrite.then((_) async {
+      final next = change(state.requireValue);
+      await ref.read(schoolRepositoryProvider).save(next);
+      state = AsyncData(next);
+    });
+    // A failed save must not block the next one.
+    _pendingWrite = operation.then<void>((_) {}, onError: (_, _) {});
     return operation;
   }
 

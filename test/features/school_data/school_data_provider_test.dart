@@ -8,12 +8,17 @@ import 'package:parentlink/features/school_data/presentation/school_data_provide
 
 class MemorySchoolDataStore implements SchoolDataStore {
   String? value;
+  bool failNextWrite = false;
 
   @override
   Future<String?> read() async => value;
 
   @override
   Future<void> write(String value) async {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw StateError('write failed');
+    }
     this.value = value;
   }
 }
@@ -141,6 +146,33 @@ void main() {
       store.value = '{"schemaVersion":2}';
       final repository = LocalSchoolRepository(store: store);
       await expectLater(repository.loadInitialData(), throwsFormatException);
+    },
+  );
+
+  test(
+    'a failed write throws without replacing data and a later save works',
+    () async {
+      final before = container.read(schoolDataProvider).requireValue;
+      store.failNextWrite = true;
+
+      await expectLater(
+        container
+            .read(schoolDataProvider.notifier)
+            .addGrade(studentId: 's-101', subject: 'Physics', score: 91),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        container.read(schoolDataProvider).requireValue.grades,
+        equals(before.grades),
+      );
+
+      await container
+          .read(schoolDataProvider.notifier)
+          .addGrade(studentId: 's-101', subject: 'Physics', score: 91);
+      expect(
+        container.read(schoolDataProvider).requireValue.grades,
+        hasLength(before.grades.length + 1),
+      );
     },
   );
 }
