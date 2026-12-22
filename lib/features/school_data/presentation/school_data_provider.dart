@@ -26,7 +26,11 @@ class SchoolDataController extends AsyncNotifier<SchoolData> {
   Future<void> _update(SchoolData Function(SchoolData) change) {
     final operation = _pendingWrite.then((_) async {
       final next = change(state.requireValue);
-      await ref.read(schoolRepositoryProvider).save(next);
+      final repository = ref.read(schoolRepositoryProvider);
+      if (repository is! SchoolDataWriter) {
+        throw UnsupportedError('This school data repository is read-only.');
+      }
+      await (repository as SchoolDataWriter).save(next);
       state = AsyncData(next);
     });
     // A failed save must not block the next one.

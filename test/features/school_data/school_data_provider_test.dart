@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parentlink/features/school_data/data/local_school_repository.dart';
 import 'package:parentlink/features/school_data/domain/school_record.dart';
+import 'package:parentlink/features/school_data/domain/school_repository.dart';
 import 'package:parentlink/features/school_data/presentation/school_data_provider.dart';
 
 class MemorySchoolDataStore implements SchoolDataStore {
@@ -23,6 +24,15 @@ class MemorySchoolDataStore implements SchoolDataStore {
     }
     this.value = value;
   }
+}
+
+class _ReadOnlySchoolRepository implements SchoolRepository {
+  const _ReadOnlySchoolRepository(this.data);
+
+  final SchoolData data;
+
+  @override
+  Future<SchoolData> loadInitialData() async => data;
 }
 
 void main() {
@@ -194,4 +204,31 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'read-only repositories reject writes without replacing current data',
+    () async {
+      final data = container.read(schoolDataProvider).requireValue;
+      final readOnlyContainer = ProviderContainer(
+        overrides: [
+          schoolRepositoryProvider.overrideWithValue(
+            _ReadOnlySchoolRepository(data),
+          ),
+        ],
+      );
+      addTearDown(readOnlyContainer.dispose);
+      await readOnlyContainer.read(schoolDataProvider.future);
+
+      await expectLater(
+        readOnlyContainer
+            .read(schoolDataProvider.notifier)
+            .addGrade(studentId: 's-101', subject: 'Physics', score: 91),
+        throwsUnsupportedError,
+      );
+      expect(
+        readOnlyContainer.read(schoolDataProvider).requireValue.grades,
+        equals(data.grades),
+      );
+    },
+  );
 }

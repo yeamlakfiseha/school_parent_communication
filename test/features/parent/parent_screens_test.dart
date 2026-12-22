@@ -20,7 +20,7 @@ class _FixedLinks extends ParentChildLinksController {
   Map<String, List<String>> build() => links;
 }
 
-class _FakeSchoolRepository implements SchoolRepository {
+class _FakeSchoolRepository implements WritableSchoolRepository {
   _FakeSchoolRepository(this.data);
 
   final SchoolData data;
