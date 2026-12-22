@@ -3,6 +3,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:parentlink/features/school_data/data/firebase_school_repository.dart';
 import 'package:parentlink/features/school_data/data/in_memory_school_repository.dart';
 import 'package:parentlink/features/school_data/data/local_school_repository.dart';
 import 'package:parentlink/features/school_data/data/repositories/school_repository_impl.dart';
@@ -23,6 +24,22 @@ void main() {
     expect(
       container.read(schoolRepositoryProvider),
       isA<SchoolRepositoryImpl>(),
+    );
+  });
+
+  test('picks Firebase when the source kind is firebase', () {
+    final container = ProviderContainer(
+      overrides: [
+        schoolDataSourceProvider.overrideWithValue(
+          SchoolDataSourceKind.firebase,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(schoolRepositoryProvider),
+      isA<FirebaseSchoolRepository>(),
     );
   });
 

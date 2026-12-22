@@ -18,7 +18,7 @@ class _ControlledRepository implements SchoolRepository {
     return request.future;
   }
 
-  // Also satisfies the persistence contract when the local-storage PR lands.
+  @override
   Future<void> save(SchoolData data) async {}
 }
 

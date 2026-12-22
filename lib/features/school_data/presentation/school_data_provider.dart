@@ -5,6 +5,7 @@ import 'package:parentlink/core/network/network_providers.dart';
 
 import '../../auth/presentation/auth_controller.dart';
 import '../data/datasources/school_remote_datasource.dart';
+import '../data/firebase_school_repository.dart';
 import '../data/in_memory_school_repository.dart';
 import '../data/local_school_repository.dart';
 import '../data/repositories/school_repository_impl.dart';
@@ -26,7 +27,10 @@ enum SchoolDataSourceKind {
   /// Reads from the Express API when `USE_REST_API` is true.
   restApi,
 
-  /// Saves records in local storage (#16). Default when REST is off.
+  /// Reads and writes via Cloud Firestore when Firebase is configured.
+  firebase,
+
+  /// Saves records in local storage (#16). Default when REST and Firebase are off.
   local,
 
   /// Demo data held in memory. Default for tests and the offline walkthrough.
@@ -34,15 +38,21 @@ enum SchoolDataSourceKind {
 }
 
 /// Which source is active. Override it in a test to pin a source.
-final schoolDataSourceProvider = Provider<SchoolDataSourceKind>(
-  (ref) => useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.local,
-);
+final schoolDataSourceProvider = Provider<SchoolDataSourceKind>((ref) {
+  if (ref.watch(useFirebaseProvider)) {
+    return SchoolDataSourceKind.firebase;
+  }
+  return useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.local;
+});
 
 /// The active repository. This is the only place that picks a source.
 final schoolRepositoryProvider = Provider<SchoolRepository>(
   (ref) => switch (ref.watch(schoolDataSourceProvider)) {
     SchoolDataSourceKind.restApi => SchoolRepositoryImpl(
       ref.watch(schoolRemoteDataSourceProvider),
+    ),
+    SchoolDataSourceKind.firebase => FirebaseSchoolRepository(
+      currentUser: () => ref.watch(authControllerProvider).asData?.value,
     ),
     SchoolDataSourceKind.local => LocalSchoolRepository(
       store: FileSchoolDataStore(),

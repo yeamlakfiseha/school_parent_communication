@@ -2,12 +2,16 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../auth/presentation/auth_controller.dart';
+import '../data/firebase_student_repository.dart';
 import '../data/in_memory_student_repository.dart';
 import '../domain/student.dart';
 import '../domain/student_repository.dart';
 
 final studentRepositoryProvider = Provider<StudentRepository>(
-  (ref) => InMemoryStudentRepository(),
+  (ref) => ref.watch(useFirebaseProvider)
+      ? FirebaseStudentRepository()
+      : InMemoryStudentRepository(),
 );
 
 final studentsProvider =

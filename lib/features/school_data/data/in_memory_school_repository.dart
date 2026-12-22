@@ -7,9 +7,7 @@ class InMemorySchoolRepository implements SchoolRepository {
   SchoolData? _data;
 
   @override
-  Future<SchoolData> loadInitialData() async {
-    return _data ??= _seedData();
-  }
+  Future<SchoolData> loadInitialData() async => _data ??= _seedData();
 
   @override
   Future<void> save(SchoolData data) async {

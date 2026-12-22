@@ -17,6 +17,13 @@ class _FakeClient implements ApiClient {
     if (error != null) throw error!;
     return body;
   }
+
+  @override
+  Future<Object?> postJson(String path, Object? body) async {
+    requestedPath = path;
+    if (error != null) throw error!;
+    return this.body;
+  }
 }
 
 void main() {

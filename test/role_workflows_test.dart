@@ -8,7 +8,16 @@ import 'package:parentlink/features/school_data/presentation/school_data_provide
 import 'package:parentlink/features/users/presentation/users_provider.dart';
 
 Future<void> _signIn(WidgetTester tester, String email) async {
-  await tester.pumpWidget(const ProviderScope(child: ParentLinkApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        schoolDataSourceProvider.overrideWithValue(
+          SchoolDataSourceKind.inMemory,
+        ),
+      ],
+      child: const ParentLinkApp(),
+    ),
+  );
   await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField).at(0), email);
   await tester.enterText(find.byType(TextField).at(1), 'demo');

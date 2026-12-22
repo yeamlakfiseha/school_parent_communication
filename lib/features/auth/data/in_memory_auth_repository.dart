@@ -5,6 +5,9 @@ class InMemoryAuthRepository implements AuthRepository {
   User? _currentUser;
 
   @override
+  Future<User?> currentUser() async => _currentUser;
+
+  @override
   Future<User?> signIn({required String email, required String password}) async {
     if (email.trim().isEmpty || password.isEmpty) return null;
     final normalizedEmail = email.trim().toLowerCase();
