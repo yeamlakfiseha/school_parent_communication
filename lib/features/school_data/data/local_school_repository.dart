@@ -1,43 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-
+import 'school_data_store.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 import 'in_memory_school_repository.dart';
 
-/// Small storage boundary so repository behavior can be tested without a
-/// device filesystem.
-abstract interface class SchoolDataStore {
-  Future<String?> read();
-
-  Future<void> write(String value);
-}
-
-/// Stores the school's current data snapshot in the app support directory.
-class FileSchoolDataStore implements SchoolDataStore {
-  static const _fileName = 'school_data.json';
-
-  Future<String> get _filePath async {
-    final directory = await getApplicationSupportDirectory();
-    return '${directory.path}/$_fileName';
-  }
-
-  @override
-  Future<String?> read() async {
-    final file = File(await _filePath);
-    if (!await file.exists()) return null;
-    return file.readAsString();
-  }
-
-  @override
-  Future<void> write(String value) async {
-    final file = File(await _filePath);
-    await file.parent.create(recursive: true);
-    await file.writeAsString(value, flush: true);
-  }
-}
+export 'school_data_store.dart' show FileSchoolDataStore, SchoolDataStore;
 
 /// School repository that restores and saves records from local JSON storage.
 class LocalSchoolRepository implements SchoolRepository {
@@ -67,10 +35,7 @@ class LocalSchoolRepository implements SchoolRepository {
     final write = _writeTail.then((_) => _store.write(snapshot));
     // A failed write should report to its caller but must not poison later
     // writes in this repository instance.
-    _writeTail = write.then<void>(
-      (_) {},
-      onError: (Object _, StackTrace __) {},
-    );
+    _writeTail = write.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return write;
   }
 

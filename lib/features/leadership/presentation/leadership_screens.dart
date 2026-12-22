@@ -283,7 +283,7 @@ class _PostAnnouncementScreenState
                               );
                         }
                       } catch (_) {
-                        if (!mounted) return;
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Could not save the update.'),
@@ -291,7 +291,7 @@ class _PostAnnouncementScreenState
                         );
                         return;
                       }
-                      if (!mounted) return;
+                      if (!context.mounted) return;
                       _title.clear();
                       _message.clear();
                       ScaffoldMessenger.of(context).showSnackBar(

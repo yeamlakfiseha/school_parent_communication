@@ -345,14 +345,14 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                                         score: score,
                                       );
                                 } catch (_) {
-                                  if (!mounted) return;
+                                  if (!context.mounted) return;
                                   _showMessage(
                                     context,
                                     'Could not save grade.',
                                   );
                                   return;
                                 }
-                                if (!mounted) return;
+                                if (!context.mounted) return;
                                 _score.clear();
                               } else {
                                 if (_description.text.trim().isEmpty) {
@@ -371,16 +371,17 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                                         severity: _severity,
                                       );
                                 } catch (_) {
-                                  if (!mounted) return;
+                                  if (!context.mounted) return;
                                   _showMessage(
                                     context,
                                     'Could not save behavior note.',
                                   );
                                   return;
                                 }
-                                if (!mounted) return;
+                                if (!context.mounted) return;
                                 _description.clear();
                               }
+                              if (!context.mounted) return;
                               _showMessage(
                                 context,
                                 _isGrade
@@ -509,14 +510,14 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                                       checkedIn: _checkedIn,
                                     );
                               } catch (_) {
-                                if (!mounted) return;
+                                if (!context.mounted) return;
                                 _showMessage(
                                   context,
                                   'Could not save check-in record.',
                                 );
                                 return;
                               }
-                              if (!mounted) return;
+                              if (!context.mounted) return;
                               _showMessage(context, 'Check-in record added.');
                             },
                       icon: const Icon(Icons.qr_code_scanner),

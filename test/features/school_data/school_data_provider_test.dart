@@ -1,5 +1,7 @@
 // Generated with Claude, reviewed by Tamirat Petros
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:parentlink/features/school_data/data/local_school_repository.dart';
@@ -175,4 +177,21 @@ void main() {
       );
     },
   );
+
+  test('file store safely replaces an existing snapshot', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'school-data-store-test-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final fileStore = FileSchoolDataStore(directoryPath: directory.path);
+
+    await fileStore.write('old snapshot');
+    await fileStore.write('new snapshot');
+
+    expect(await fileStore.read(), 'new snapshot');
+    expect(
+      await File('${directory.path}/school_data.json.tmp').exists(),
+      isFalse,
+    );
+  });
 }
