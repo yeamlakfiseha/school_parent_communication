@@ -45,14 +45,19 @@ class FirebaseConfig {
 }
 
 /// Initializes Firebase when environment options are provided; returns `false`
-/// in local demo/test mode so the app can continue using in-memory repositories.
+/// in local demo/test mode or if initialization fails so non-Firebase sources
+/// remain usable.
 Future<bool> initializeFirebaseIfConfigured({FirebaseConfig? config}) async {
   final resolved = config ?? FirebaseConfig.fromEnvironment();
   if (!resolved.isConfigured) {
     return false;
   }
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(options: resolved.toFirebaseOptions());
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: resolved.toFirebaseOptions());
+    }
+    return true;
+  } on Object {
+    return false;
   }
-  return true;
 }

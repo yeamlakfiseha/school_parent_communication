@@ -3,7 +3,7 @@
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 
-class InMemorySchoolRepository implements WritableSchoolRepository {
+class InMemorySchoolRepository implements SchoolRepository {
   SchoolData? _data;
 
   @override

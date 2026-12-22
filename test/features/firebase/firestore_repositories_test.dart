@@ -97,10 +97,10 @@ void main() {
       expect(loaded.announcements, hasLength(1));
     });
 
-    test('implements WritableSchoolRepository.save() across collections', () async {
+    test('implements SchoolRepository.save() across collections', () async {
       final firestore = FakeFirebaseFirestore();
       final now = DateTime.utc(2026, 12, 20, 8, 30);
-      final WritableSchoolRepository repo = FirebaseSchoolRepository(
+      final SchoolRepository repo = FirebaseSchoolRepository(
         dataSource: FirestoreSchoolDataSource(firestore: firestore),
       );
 

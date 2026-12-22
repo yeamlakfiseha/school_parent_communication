@@ -1,10 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:parentlink/core/firebase/firebase_failure.dart';
 import 'package:parentlink/core/firebase/firestore_collections.dart';
 import 'package:parentlink/features/auth/data/firebase_auth_repository.dart';
@@ -92,31 +90,28 @@ void main() {
     });
 
     test('maps Firestore failure when loading user profile fails', () async {
+      final firestore = FakeFirebaseFirestore();
+      await firestore.collection(FirestoreCollections.users).doc('parent-1').set({
+        'id': 'parent-1',
+        'name': 'Abebe Bikila',
+        'email': 'parent@parentlink.test',
+        'role': 'not-a-valid-role',
+      });
       final mockUser = MockUser(
         uid: 'parent-1',
         email: 'parent@parentlink.test',
       );
       final auth = MockFirebaseAuth(mockUser: mockUser, signedIn: true);
-      final firestore = FakeFirebaseFirestore();
-      final userRef = firestore
-          .collection(FirestoreCollections.users)
-          .doc('parent-1');
-      whenCalling(Invocation.method(#get, null))
-          .on(userRef)
-          .thenThrow(
-            FirebaseException(
-              plugin: 'cloud_firestore',
-              code: 'unavailable',
-            ),
-          );
 
       final repo = FirebaseAuthRepository(auth: auth, firestore: firestore);
       await expectLater(
         repo.currentUser(),
         throwsA(
-          isA<FirebaseFailure>()
-              .having((e) => e.kind, 'kind', FirebaseFailureKind.unavailable)
-              .having((e) => e.canRetry, 'canRetry', isTrue),
+          isA<FirebaseFailure>().having(
+            (e) => e.kind,
+            'kind',
+            FirebaseFailureKind.invalidData,
+          ),
         ),
       );
     });

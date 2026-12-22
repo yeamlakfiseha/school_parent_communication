@@ -6,8 +6,8 @@ import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 import 'firestore_school_datasource.dart';
 
-/// Firestore-backed implementation of [WritableSchoolRepository].
-class FirebaseSchoolRepository implements WritableSchoolRepository {
+/// Firestore-backed implementation of [SchoolRepository].
+class FirebaseSchoolRepository implements SchoolRepository {
   FirebaseSchoolRepository({
     FirestoreSchoolDataSource? dataSource,
     User? Function()? currentUser,

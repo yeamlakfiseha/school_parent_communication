@@ -8,9 +8,11 @@ import '../domain/school_repository.dart';
 /// Reads and writes school records in Cloud Firestore collections.
 class FirestoreSchoolDataSource {
   FirestoreSchoolDataSource({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _injectedFirestore = firestore;
 
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore? _injectedFirestore;
+  FirebaseFirestore get _firestore =>
+      _injectedFirestore ?? FirebaseFirestore.instance;
   static const int _whereInLimit = 30;
   static const int _batchLimit = 450;
 

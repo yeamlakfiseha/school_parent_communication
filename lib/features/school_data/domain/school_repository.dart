@@ -36,14 +36,19 @@ class SchoolData {
   );
 }
 
+/// The one contract every school-data source implements.
+///
+/// REST (#19), in-memory, local storage (#16) and Firebase (#20) all satisfy
+/// this interface, so screens and providers never depend on a concrete source.
+/// [save] is part of the contract now, so #16 does not have to change the
+/// interface or the REST class when it adds writes.
 abstract interface class SchoolRepository {
+  /// Reads every record the parent and teacher screens need.
   Future<SchoolData> loadInitialData();
-}
 
-/// Optional write capability for repositories backed by a writable source.
-abstract interface class SchoolDataWriter {
+  /// Stores the complete [data] set in the active source.
+  ///
+  /// Sources that cannot write must throw an `ApiException` with a short
+  /// message, never fail silently.
   Future<void> save(SchoolData data);
 }
-
-abstract interface class WritableSchoolRepository
-    implements SchoolRepository, SchoolDataWriter {}

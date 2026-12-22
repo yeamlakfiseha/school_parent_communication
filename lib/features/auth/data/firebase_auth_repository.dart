@@ -51,6 +51,7 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   /// Returns the currently signed-in [User] profile, or `null` when signed out.
+  @override
   Future<User?> currentUser() async {
     final firebaseUser = _auth.currentUser;
     if (firebaseUser == null) return null;

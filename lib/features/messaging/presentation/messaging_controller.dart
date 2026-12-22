@@ -39,25 +39,78 @@ final conversationByIdProvider = Provider.family<Conversation?, String>(
   },
 );
 
+class MessagingStatus {
+  const MessagingStatus({
+    this.isLoading = false,
+    this.hasLoaded = false,
+    this.errorMessage,
+  });
+
+  final bool isLoading;
+  final bool hasLoaded;
+  final String? errorMessage;
+
+  bool get hasError => errorMessage != null;
+}
+
+class _MessagingStatusNotifier extends Notifier<MessagingStatus> {
+  @override
+  MessagingStatus build() => const MessagingStatus();
+
+  void setStatus(MessagingStatus status) => state = status;
+}
+
+final messagingStatusProvider =
+    NotifierProvider<_MessagingStatusNotifier, MessagingStatus>(
+      _MessagingStatusNotifier.new,
+    );
+
 class MessagingController extends Notifier<List<Conversation>> {
   @override
   List<Conversation> build() {
     final userId = ref.watch(currentMessagingUserIdProvider);
     final firebaseRepo = ref.watch(firebaseMessagingRepositoryProvider);
     if (firebaseRepo != null) {
-      unawaited(_loadFromFirebase(firebaseRepo, userId));
+      unawaited(Future.microtask(() => _loadFromFirebase(firebaseRepo, userId)));
       return const <Conversation>[];
     }
     return ref.watch(messagingRepositoryProvider).getConversationsForUser(userId);
+  }
+
+  /// Retries loading conversations from the active source.
+  Future<void> retry() async {
+    final firebaseRepo = ref.read(firebaseMessagingRepositoryProvider);
+    if (firebaseRepo == null) return;
+    final userId = ref.read(currentMessagingUserIdProvider);
+    await _loadFromFirebase(firebaseRepo, userId);
   }
 
   Future<void> _loadFromFirebase(
     FirebaseMessagingRepository repository,
     String userId,
   ) async {
-    final loaded = await repository.getConversationsForUser(userId);
     if (ref.mounted) {
-      state = List<Conversation>.unmodifiable(loaded);
+      ref.read(messagingStatusProvider.notifier).setStatus(
+        const MessagingStatus(isLoading: true),
+      );
+    }
+    try {
+      final loaded = await repository.getConversationsForUser(userId);
+      if (ref.mounted) {
+        state = List<Conversation>.unmodifiable(loaded);
+        ref.read(messagingStatusProvider.notifier).setStatus(
+          const MessagingStatus(hasLoaded: true),
+        );
+      }
+    } on Object catch (error) {
+      if (ref.mounted) {
+        ref.read(messagingStatusProvider.notifier).setStatus(
+          MessagingStatus(
+            hasLoaded: true,
+            errorMessage: error.toString(),
+          ),
+        );
+      }
     }
   }
 
@@ -81,6 +134,7 @@ class MessagingController extends Notifier<List<Conversation>> {
 
     final firebaseRepo = ref.read(firebaseMessagingRepositoryProvider);
     if (firebaseRepo != null) {
+      final previous = state;
       final optimistic = ChatMessage(
         id: 'pending-${DateTime.now().microsecondsSinceEpoch}',
         conversationId: conversationId,
@@ -104,7 +158,18 @@ class MessagingController extends Notifier<List<Conversation>> {
               receiverId: receiverId,
               content: trimmed,
             )
-            .then((_) => _loadFromFirebase(firebaseRepo, senderId)),
+            .then((_) => _loadFromFirebase(firebaseRepo, senderId))
+            .catchError((Object error) {
+              if (ref.mounted) {
+                state = previous;
+                ref.read(messagingStatusProvider.notifier).setStatus(
+                  MessagingStatus(
+                    hasLoaded: true,
+                    errorMessage: error.toString(),
+                  ),
+                );
+              }
+            }),
       );
       return true;
     }
@@ -142,10 +207,21 @@ class MessagingController extends Notifier<List<Conversation>> {
             c,
       ]);
       unawaited(
-        firebaseRepo.markAsRead(
-          conversationId: conversationId,
-          readerId: readerId,
-        ),
+        firebaseRepo
+            .markAsRead(
+              conversationId: conversationId,
+              readerId: readerId,
+            )
+            .catchError((Object error) {
+              if (ref.mounted) {
+                ref.read(messagingStatusProvider.notifier).setStatus(
+                  MessagingStatus(
+                    hasLoaded: true,
+                    errorMessage: error.toString(),
+                  ),
+                );
+              }
+            }),
       );
       return;
     }

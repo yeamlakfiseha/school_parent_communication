@@ -24,10 +24,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (auth.isLoading) return null;
       final user = auth.asData?.value;
       final location = state.matchedLocation;
-      if (user == null)
+      if (user == null) {
         return location == AppRoutes.login ? null : AppRoutes.login;
-      if (location == AppRoutes.login)
+      }
+      if (location == AppRoutes.login) {
         return AppRoutes.homeForRole(user.role.name);
+      }
       final allowedRole = switch (location) {
         _ when location.startsWith('/parent/') => UserRole.parent,
         _ when location.startsWith('/teacher/') => UserRole.teacher,
@@ -35,8 +37,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         _ when location.startsWith('/admin/') => UserRole.appAdmin,
         _ => null,
       };
-      if (allowedRole != null && user.role != allowedRole)
+      if (allowedRole != null && user.role != allowedRole) {
         return AppRoutes.homeForRole(user.role.name);
+      }
       return null;
     },
     routes: [

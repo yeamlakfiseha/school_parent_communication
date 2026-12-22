@@ -63,15 +63,15 @@ service cloud.firestore {
       allow create, update, delete: if isStaff();
     }
 
-    // School-wide announcements and schedule: all signed-in users read; staff write.
+    // School-wide announcements and schedule: all signed-in users read; leaders/admins write.
     match /announcements/{announcementId} {
       allow read: if isSignedIn();
-      allow create, update, delete: if isStaff();
+      allow create, update, delete: if isAdminOrLeader();
     }
 
     match /schedule/{itemId} {
       allow read: if isSignedIn();
-      allow create, update, delete: if isStaff();
+      allow create, update, delete: if isAdminOrLeader();
     }
 
     // Messaging conversations and messages: only participants can read/write.
@@ -83,10 +83,15 @@ service cloud.firestore {
         );
       }
 
+      function parentConversation() {
+        return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+      }
+
       allow read: if isParticipant();
       allow create: if isSignedIn() && (
-        request.auth.uid == request.resource.data.parentId ||
-        request.auth.uid == request.resource.data.teacherId
+        (request.auth.uid == request.resource.data.parentId &&
+          isLinkedParent(request.resource.data.studentId)) ||
+        (request.auth.uid == request.resource.data.teacherId && isStaff())
       );
       allow update: if isParticipant() &&
         request.resource.data.diff(resource.data).affectedKeys()
@@ -98,21 +103,31 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow read: if isSignedIn() && (
-          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
-          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+          request.auth.uid == parentConversation().parentId ||
+          request.auth.uid == parentConversation().teacherId
         );
         allow create: if isSignedIn() &&
-          request.auth.uid == request.resource.data.senderId && (
-            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
-            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+          request.auth.uid == request.resource.data.senderId &&
+          request.resource.data.receiverId != request.resource.data.senderId &&
+          (
+            (request.auth.uid == parentConversation().parentId &&
+              request.resource.data.receiverId == parentConversation().teacherId) ||
+            (request.auth.uid == parentConversation().teacherId &&
+              request.resource.data.receiverId == parentConversation().parentId)
           );
         allow update: if isSignedIn() &&
           request.auth.uid == resource.data.receiverId &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) && (
-            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
-            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+            request.auth.uid == parentConversation().parentId ||
+            request.auth.uid == parentConversation().teacherId
           );
+        allow delete: if hasRole('appAdmin');
       }
+    }
+
+    // Deny all other paths by default.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
