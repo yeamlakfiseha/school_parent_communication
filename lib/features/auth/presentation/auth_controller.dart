@@ -23,7 +23,7 @@ final authControllerProvider =
 
 class AuthController extends AsyncNotifier<User?> {
   @override
-  Future<User?> build() async => null;
+  Future<User?> build() => ref.read(authRepositoryProvider).currentUser();
 
   Future<bool> signIn({required String email, required String password}) async {
     state = const AsyncLoading();

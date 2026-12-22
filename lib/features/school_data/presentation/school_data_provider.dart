@@ -10,7 +10,9 @@ import '../domain/school_repository.dart';
 
 final schoolRepositoryProvider = Provider<SchoolRepository>(
   (ref) => ref.watch(useFirebaseProvider)
-      ? FirebaseSchoolRepository()
+      ? FirebaseSchoolRepository(
+          currentUser: () => ref.watch(authControllerProvider).asData?.value,
+        )
       : InMemorySchoolRepository(),
 );
 

@@ -38,8 +38,20 @@ class FirestoreMessagingDataSource {
       final studentId = data['studentId'] as String? ?? '';
 
       final userDocs = await Future.wait([
-        _loadUser(parentId, fallbackRole: UserRole.parent),
-        _loadUser(teacherId, fallbackRole: UserRole.teacher),
+        _loadParticipant(
+          parentId,
+          currentUserId: userId,
+          embeddedName: data['parentName'] as String?,
+          embeddedEmail: data['parentEmail'] as String?,
+          fallbackRole: UserRole.parent,
+        ),
+        _loadParticipant(
+          teacherId,
+          currentUserId: userId,
+          embeddedName: data['teacherName'] as String?,
+          embeddedEmail: data['teacherEmail'] as String?,
+          fallbackRole: UserRole.teacher,
+        ),
       ]);
 
       final messagesSnap = await _firestore
@@ -156,23 +168,45 @@ class FirestoreMessagingDataSource {
     await batch.commit();
   }
 
-  Future<User> _loadUser(
+  Future<User> _loadParticipant(
     String userId, {
+    required String currentUserId,
+    required String? embeddedName,
+    required String? embeddedEmail,
     required UserRole fallbackRole,
   }) async {
     if (userId.isEmpty) {
       return User(id: '', name: 'Unknown', email: '', role: fallbackRole);
     }
-    final doc = await _firestore
-        .collection(FirestoreCollections.users)
-        .doc(userId)
-        .get();
-    final data = doc.data();
-    if (!doc.exists || data == null) {
-      return User(id: userId, name: userId, email: '', role: fallbackRole);
+
+    // Only read /users/{uid} for the signed-in user's own profile (which
+    // /users rules always permit). Counterpart display metadata is stored on
+    // the conversation document so parents and teachers never hit
+    // permission-denied reading another user's private /users profile.
+    if (userId == currentUserId) {
+      try {
+        final doc = await _firestore
+            .collection(FirestoreCollections.users)
+            .doc(userId)
+            .get();
+        final data = doc.data();
+        if (doc.exists && data != null) {
+          final normalized = Map<String, dynamic>.from(data);
+          normalized['id'] ??= doc.id;
+          return User.fromJson(normalized);
+        }
+      } on FirebaseException catch (error) {
+        if (error.code != 'permission-denied') rethrow;
+      }
     }
-    final normalized = Map<String, dynamic>.from(data);
-    normalized['id'] ??= doc.id;
-    return User.fromJson(normalized);
+
+    return User(
+      id: userId,
+      name: (embeddedName != null && embeddedName.trim().isNotEmpty)
+          ? embeddedName
+          : userId,
+      email: embeddedEmail ?? '',
+      role: fallbackRole,
+    );
   }
 }

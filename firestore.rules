@@ -88,7 +88,12 @@ service cloud.firestore {
         request.auth.uid == request.resource.data.parentId ||
         request.auth.uid == request.resource.data.teacherId
       );
-      allow update: if isParticipant();
+      allow update: if isParticipant() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessageAt', 'lastMessagePreview']) &&
+        request.resource.data.parentId == resource.data.parentId &&
+        request.resource.data.teacherId == resource.data.teacherId &&
+        request.resource.data.studentId == resource.data.studentId;
       allow delete: if hasRole('appAdmin');
 
       match /messages/{messageId} {
@@ -101,10 +106,12 @@ service cloud.firestore {
             request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
             request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
           );
-        allow update: if isSignedIn() && (
-          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
-          request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
-        );
+        allow update: if isSignedIn() &&
+          request.auth.uid == resource.data.receiverId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) && (
+            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.parentId ||
+            request.auth.uid == get(/databases/$(database)/documents/conversations/$(conversationId)).data.teacherId
+          );
       }
     }
   }

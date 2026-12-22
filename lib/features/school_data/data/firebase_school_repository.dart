@@ -1,19 +1,28 @@
 import 'package:firebase_core/firebase_core.dart';
 
 import '../../../core/firebase/firebase_failure.dart';
+import '../../auth/domain/user.dart';
 import '../domain/school_record.dart';
 import '../domain/school_repository.dart';
 import 'firestore_school_datasource.dart';
 
-/// Firestore-backed implementation of [SchoolRepository].
-class FirebaseSchoolRepository implements SchoolRepository {
-  FirebaseSchoolRepository({FirestoreSchoolDataSource? dataSource})
-    : _dataSource = dataSource ?? FirestoreSchoolDataSource();
+/// Firestore-backed implementation of [WritableSchoolRepository].
+class FirebaseSchoolRepository implements WritableSchoolRepository {
+  FirebaseSchoolRepository({
+    FirestoreSchoolDataSource? dataSource,
+    User? Function()? currentUser,
+  }) : _dataSource = dataSource ?? FirestoreSchoolDataSource(),
+       _currentUser = currentUser;
 
   final FirestoreSchoolDataSource _dataSource;
+  final User? Function()? _currentUser;
 
   @override
-  Future<SchoolData> loadInitialData() => _run(() => _dataSource.fetchAll());
+  Future<SchoolData> loadInitialData() =>
+      _run(() => _dataSource.fetchForUser(user: _currentUser?.call()));
+
+  @override
+  Future<void> save(SchoolData data) => _run(() => _dataSource.saveAll(data));
 
   Future<void> saveAttendance(AttendanceRecord record) =>
       _run(() => _dataSource.saveAttendance(record));
