@@ -39,3 +39,13 @@ class SchoolData {
 abstract interface class SchoolRepository {
   Future<SchoolData> loadInitialData();
 }
+
+/// Optional write capability for repositories backed by a writable source.
+/// Read-only REST or Firebase repositories can implement [SchoolRepository]
+/// without pretending that writes are supported.
+abstract interface class SchoolDataWriter {
+  Future<void> save(SchoolData data);
+}
+
+abstract interface class WritableSchoolRepository
+    implements SchoolRepository, SchoolDataWriter {}

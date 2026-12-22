@@ -253,7 +253,7 @@ class _PostAnnouncementScreenState
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
                       if (_title.text.trim().isEmpty ||
                           _message.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -263,24 +263,35 @@ class _PostAnnouncementScreenState
                         );
                         return;
                       }
-                      if (_isAnnouncement) {
-                        ref
-                            .read(schoolDataProvider.notifier)
-                            .addAnnouncement(
-                              title: _title.text.trim(),
-                              message: _message.text.trim(),
-                              kind: _kind,
-                            );
-                      } else {
-                        ref
-                            .read(schoolDataProvider.notifier)
-                            .addSchedule(
-                              title: _title.text.trim(),
-                              description: _message.text.trim(),
-                              startDate: _startDate,
-                              endDate: _endDate,
-                            );
+                      try {
+                        if (_isAnnouncement) {
+                          await ref
+                              .read(schoolDataProvider.notifier)
+                              .addAnnouncement(
+                                title: _title.text.trim(),
+                                message: _message.text.trim(),
+                                kind: _kind,
+                              );
+                        } else {
+                          await ref
+                              .read(schoolDataProvider.notifier)
+                              .addSchedule(
+                                title: _title.text.trim(),
+                                description: _message.text.trim(),
+                                startDate: _startDate,
+                                endDate: _endDate,
+                              );
+                        }
+                      } catch (_) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not save the update.'),
+                          ),
+                        );
+                        return;
                       }
+                      if (!context.mounted) return;
                       _title.clear();
                       _message.clear();
                       ScaffoldMessenger.of(context).showSnackBar(
