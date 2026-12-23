@@ -1,5 +1,7 @@
 # Milestone 1
 
+This section preserves the Milestone 1 record as a historical snapshot.
+
 ## Delivered on `main`
 
 - Added role-aware navigation for all 12 destinations in `PROPOSAL.md` and the login flow.
@@ -65,3 +67,72 @@ The updated QA branch was rerun on Flutter 3.47.9 / Dart 3.13.7.
 `flutter test --coverage` passed 50 tests. LCOV recorded 1,912 / 2,422
 lines (78.94%). See [the QA report](docs/TEST_COVERAGE.md).
 Repeat verification on Flutter 3.47.7 and the integrated release commit.
+
+## Milestone 2 — integrated features and verification
+
+Main contains local snapshot persistence, REST and Firebase repository
+selection, loading/error/empty states, role workflows and automated tests.
+The local verification branch adds an Express/SQLite demo backend with GET and
+transactional POST support. The demo uses synthetic data and has no authentication.
+
+Completed features include versioned local snapshots and restore, REST parsing
+and write support, Firebase Auth and Firestore repositories with role-based
+rules, and loading, empty and retry states. Teacher attendance, grades and
+behavior reports, parent records, school announcements and role navigation
+have automated coverage. Small-screen navigation and accessibility checks
+also cover the four roles.
+
+### Contributions and reviews
+
+The following merged PRs and submitted reviews were checked against GitHub.
+
+| Member | Merged contribution | Submitted reviews |
+|---|---|---|
+| Yeamlak Fiseha | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) local persistence | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17), [#19](https://github.com/yeamlakfiseha/school_parent_communication/pull/19) |
+| Tamirat Petros | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17) QA and [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18) REST tests | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) |
+| Wakgari Eshetu | [#19](https://github.com/yeamlakfiseha/school_parent_communication/pull/19) REST | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16), [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18), [#20](https://github.com/yeamlakfiseha/school_parent_communication/pull/20) |
+| Surafel Kassa | [#20](https://github.com/yeamlakfiseha/school_parent_communication/pull/20) Firebase | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17), [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18) |
+
+PR #16 received a changes-requested review and an approval. PRs #17–#20
+have approvals. Review counts include submitted reviews, not informal comments.
+
+### Provisional self-score
+
+| Criterion | Score | Evidence |
+|---|---:|---|
+| Local persistence | 2/2 | File restore tests and Android force-stop/relaunch verification passed. [Device output](docs/verification/android-persistence.txt). |
+| REST and Firebase | 2/2 | Local Express GET/POST and retry verified with the Dart client. Auth and Firestore emulator role checks passed. |
+| Data-layer and main-flow tests | 2/2 | Integrated automated suite and [coverage report](docs/TEST_COVERAGE.md). |
+| README setup | 1/1 | Setup and source configuration documented. Android debug build and emulator launch verified. |
+| Individual oral check | 0/3 pending | Instructor assessment required. |
+| **Total** | **7/10** | Provisional team estimate. |
+
+### Remaining work
+
+- Repeat final analysis and coverage using Flutter 3.47.7 on the final main commit.
+- Complete TalkBack speech checks and individual oral checks.
+- Confirm individual AI disclosures, then tag the verified main commit `m2`.
+
+The local verification branch is not yet the final submission. No `m2` tag
+has been created.
+
+### Integrated verification output
+
+Windows, Flutter 3.47.7 / Dart 3.13.5, on the local integration branch:
+
+```text
+flutter pub get: Got dependencies!
+flutter analyze --fatal-infos: No issues found!
+flutter test --coverage: +117 ~3: All tests passed!
+LCOV: 2599 / 3111 lines (83.54%)
+REST-enabled widget suite: +4: All tests passed!
+Express backend: 4 tests passed
+Android debug and x86_64 release APK builds: passed
+Android attendance force-stop and relaunch: passed
+Firebase Auth and Firestore: PASS, account sign-in and role access checks
+```
+
+The three default skips cover two REST-enabled tests and the Firestore
+emulator check. See [coverage](docs/TEST_COVERAGE.md) and
+[live REST output](docs/verification/rest-live.txt) and
+[Firebase emulator output](docs/verification/firebase-emulator.log).
