@@ -157,6 +157,56 @@ void main() {
       expect(loaded.schedule, hasLength(1));
     });
 
+    test('save() writes only changed records and removes replaced ones', () async {
+      final firestore = FakeFirebaseFirestore();
+      final now = DateTime.utc(2026, 12, 20, 8, 30);
+      await firestore
+          .collection(FirestoreCollections.announcements)
+          .doc('n1')
+          .set({
+            'title': 'PTA Meeting',
+            'message': 'Friday',
+            'kind': 'Event',
+            'date': Timestamp.fromDate(now),
+            'createdBy': 'Principal',
+          });
+      await firestore.collection(FirestoreCollections.attendance).doc('a1').set({
+        'studentId': 's1',
+        'date': Timestamp.fromDate(now),
+        'status': 'present',
+        'recordedBy': 'Ms. Selam',
+      });
+      final repo = FirebaseSchoolRepository(
+        dataSource: FirestoreSchoolDataSource(firestore: firestore),
+      );
+      final loaded = await repo.loadInitialData();
+
+      await repo.save(
+        loaded.copyWith(
+          attendance: [
+            AttendanceRecord(
+              id: 'a2',
+              studentId: 's1',
+              date: now,
+              status: AttendanceStatus.absent,
+              recordedBy: 'Ms. Selam',
+            ),
+          ],
+        ),
+      );
+
+      final attendance = await firestore
+          .collection(FirestoreCollections.attendance)
+          .get();
+      expect(attendance.docs.map((d) => d.id), ['a2']);
+      // A rewrite would have turned the Timestamp into a string.
+      final announcement = await firestore
+          .collection(FirestoreCollections.announcements)
+          .doc('n1')
+          .get();
+      expect(announcement.data()!['date'], isA<Timestamp>());
+    });
+
     test('maps invalid Firestore document data to FirebaseFailure', () async {
       final firestore = FakeFirebaseFirestore();
       await firestore.collection(FirestoreCollections.attendance).doc('bad').set({
