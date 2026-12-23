@@ -5,44 +5,34 @@ screens for parents, teachers, school leaders and administrators.
 
 ## Setup
 
-1. Install the course version of Flutter (3.47.7) and check `flutter doctor`.
-2. Clone the repository and open a terminal in its root.
-3. Run `flutter pub get`.
-4. Run `flutter analyze --fatal-infos` and `flutter test`.
-5. Run `flutter run` on a configured device or emulator.
+Install Flutter 3.47.7 and run `flutter doctor`. From the repository root run
+`flutter pub get`, `flutter analyze --fatal-infos` and
+`flutter test --coverage`. Run `flutter run` on a configured Android device
+or emulator. The Android runner is included.
 
-The repository may need platform runner files for your target. Generate them
-locally with `flutter create --platforms=android .` for Android, or substitute
-the required platform. Review generated changes before committing.
+## Data sources
 
-For the in-memory demo, choose a sample account or enter
-`parent@parentlink.test`, `teacher@parentlink.test`,
+The school-data provider selects Firebase when configured, REST when
+`USE_REST_API=true`, and local JSON persistence otherwise. The local demo
+accounts use `parent@parentlink.test`, `teacher@parentlink.test`,
 `leader@parentlink.test` or `admin@parentlink.test` with a nonempty password.
-Demo sign-in is intended for local walkthroughs.
 
-## Milestone 2 data sources
+- **Local** saves a versioned snapshot in application storage. Restart the
+  app to restore it.
+- **REST** uses GET and POST `/api/school-data`. Start the local Express and
+  SQLite demo with `cd backend`, `npm ci`, `npm start`. See
+  [backend setup](backend/README.md) and [REST details](docs/rest-api.md).
+  On Android, use a backend URL reachable from the device. Local HTTP may be
+  restricted by the platform.
+- **Firebase** uses Authentication and Cloud Firestore. Supply project
+  options through Dart defines. See [Firebase setup](docs/firebase-setup.md)
+  for emulator configuration, collections and rules.
 
-The local persistence, REST and Firebase changes are being integrated in
-separate PRs. After integration, follow the selected source's configuration
-and verify the provider wiring on the release commit.
+The local REST server uses synthetic data and has no authentication. Keep it
+on loopback. Firebase requires a configured project or emulators.
 
-- Local storage uses the application support directory and a versioned JSON
-  snapshot. Verify changes by closing and reopening the app.
-- REST configuration uses `USE_REST_API` and `API_BASE_URL` build defines.
-  See `docs/rest-api.md` on the REST branch for the expected endpoint and
-  Android emulator address.
-- Firebase configuration uses build defines for the project options. See
-  `docs/firebase-setup.md` on the Firebase branch for setup and rules.
-  Keep private credentials out of source control.
+## Verification
 
-## Testing
-
-Run `flutter test --coverage` to generate `coverage/lcov.info`.
-See [the QA report](docs/TEST_COVERAGE.md) for the recorded branch run and its
-limitations. Tests using fakes do not verify live services or deployed rules.
-
-## Release checks
-
-Use the [release and accessibility checklist](docs/RELEASE_CHECKLIST.md).
-Record verification against the exact release commit and Flutter version in
-`MILESTONE.md`.
+See [coverage](docs/TEST_COVERAGE.md), [release checks](docs/RELEASE_CHECKLIST.md)
+and [milestone evidence](MILESTONE.md). The Firebase emulator and live REST
+checks are recorded separately from the Flutter fake-based tests.

@@ -1,24 +1,24 @@
-# QA coverage report
+# Milestone 2 coverage
 
-The updated QA branch was tested on Windows with Flutter 3.47.9 and Dart
-3.13.7. This differs from the course's requested Flutter 3.47.7. Repeat the
-checks with the course version on the final integrated commit.
+The integrated Windows working tree was tested with Flutter 3.47.7 and
+Dart 3.13.5.
 
-| Check | Result |
+| Check | Actual result |
 |---|---|
+| `flutter --version` | Flutter 3.47.7, Dart 3.13.5 |
+| `flutter pub get` | Dependencies resolved |
 | `flutter analyze --fatal-infos` | No issues found |
-| `flutter test --coverage` | 50 tests passed |
-| Lines in the emitted LCOV report | 1,912 / 2,422 (78.94%) |
-| Lines excluding generated `.g.dart` and `.freezed.dart` files | 1,912 / 2,307 (82.88%) |
+| `flutter test --coverage` | 117 passed, 3 skipped |
+| LCOV lines | 2,599 / 3,111 (83.54%) |
+| Excluding generated Dart files | 2,495 / 2,996 (83.28%) |
+| REST-enabled widget suite | 4 passed |
+| Express backend tests | 4 passed |
+| Firebase verification on updated main | Team confirmation pending |
 
-The raw report is in [coverage/lcov.info](../coverage/lcov.info).
-Percentages count lines with a positive execution count in the emitted
-report. Files absent from LCOV are not included in the denominator.
+The default suite skipped two REST-enabled tests and a Firestore host smoke
+check. The REST tests passed in the separate REST-enabled run. These results
+precede the latest main integration.
 
-The suite covers role navigation, school-data states, teacher and parent
-workflows, messaging, and leader and administrator workflows. The sign-in
-widget test checks labels and button height at a larger text scale.
-
-These results apply to this QA branch. The Firebase and REST PRs have
-separate implementations and tests. After integration, rerun coverage and
-verify live services, Firestore rules and device accessibility separately.
+The raw report is [coverage/lcov.info](../coverage/lcov.info). Counts include
+files emitted by LCOV. Measured coverage exceeds the 60% target. Repeat the
+checks on the final main commit before tagging.

@@ -49,3 +49,41 @@ Each member completes one row. List the files you can explain, including the one
 | Wakgari Eshetu | `lib/features/parent/domain/**`, `lib/features/parent/presentation/**`, `test/features/parent/**` | yes | Wakgari Eshetu |
 
 Date: 21 December 2026
+
+## Milestone 2 — AI usage and declarations
+
+The group reported the following uses. Tool names were not provided for the
+explanation and review sessions. Levels follow the Milestone 1 usage categories.
+
+| Member | PRs | Reported AI use | Level |
+|---|---|---|---|
+| Yeamlak Fiseha | #16, #21 | Used AI for explanations of the task and approach in #16. In #21, AI reviewed the code and Yeamlak made adjustments based on the feedback. | 1 for #16, 2 for #21 |
+| Wakgari Eshetu | #19 | Asked AI to explain parts of the task that were unclear. | 1 |
+| Surafel Kassa | #20 | Asked AI to explain parts of the task that were unclear. | 1 |
+| Tamirat Petros | #17, #18, #22 | Used AI for explanations in #17 and #18. In #22, AI reviewed work and Tamirat made adjustments based on the feedback. | 1 for explanations, 2 for review |
+
+The earlier disclosure also records generated drafts in the work below.
+These uses remain part of the disclosure alongside the reported explanations
+and reviews.
+
+| Tool | Scope | Level | Changes and verification |
+|---|---|---|---|
+| Codex (GPT-6) | QA tests and documentation in PRs #17–#18 | 2 | Reviewed the QA tests and setup/coverage documentation, identified issues and suggested improvements, including removing the duplicate Firebase adapter. Provided recommendations for Flutter analysis, testing, and PR description updates. |
+| Codex (GPT-6) | `backend/**`, REST verifier, accessibility tests and milestone documentation | 2 | Reviewed the backend implementation, REST verifier, accessibility tests and milestone documentation. Identified issues and suggested corrections, including improvements to the small-screen label. Provided recommendations for backend, Dart and Flutter verification on the local integration branch. |
+
+The team previously recorded a preference for levels 0–2. The work above
+includes generated drafts and is disclosed as level 3. Each member should
+confirm their own usage and verification, record whether they shared sensitive
+information with an AI tool, and sign and date their declaration before
+submission. The names and date below were supplied for the group.
+
+### Individual confirmation
+
+Each member should review the entries above and complete their own row.
+
+| Member | PRs I can explain | I entered no passwords or personal data into AI tools (yes/no) | Signature and date |
+|---|---|---|---|
+| Yeamlak Fiseha | #16| Yes | Yeamlak Fiseha, 12/22/2026 |
+| Wakgari Eshetu | #19  | Yes | Wakgari Eshetu, 12/22/2026 |
+| Surafel Kassa | #20 | Yes | Surafel Kassa, 12/22/2026 |
+| Tamirat Petros | #17, #18 | Yes | Tamirat Petros, 12/22/2026 |

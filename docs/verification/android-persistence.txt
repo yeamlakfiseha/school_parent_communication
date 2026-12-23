@@ -1,0 +1,7 @@
+Android SDK 26 x86_64 emulator, Flutter 3.47.7, local data source
+
+Saved attendance: a-1798010101881743-s-101 s-101 late
+Starting: Intent { cmp=com.example.parentlink/.MainActivity }
+PASS: attendance persisted after Android force-stop and relaunch
+Reopened teacher attendance controls. First Late control selected=true
+PASS: restored attendance visible in teacher workspace

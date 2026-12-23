@@ -1,0 +1,61 @@
+{
+  "attendance": [
+    {
+      "id": "a1",
+      "studentId": "s-101",
+      "date": "2026-12-22T20:03:54.954Z",
+      "status": "present",
+      "recordedBy": "Ms. Selam"
+    }
+  ],
+  "grades": [
+    {
+      "id": "g1",
+      "studentId": "s-101",
+      "subject": "Mathematics",
+      "score": 88,
+      "term": "Term 1",
+      "date": "2026-12-18T20:03:54.954Z",
+      "recordedBy": "Ms. Selam"
+    }
+  ],
+  "behaviorReports": [
+    {
+      "id": "b1",
+      "studentId": "s-101",
+      "description": "Helped a classmate during group work.",
+      "severity": "low",
+      "status": "Positive note",
+      "date": "2026-12-21T20:03:54.954Z",
+      "reportedBy": "Ms. Selam"
+    }
+  ],
+  "checkInOut": [
+    {
+      "id": "c1",
+      "studentId": "s-101",
+      "checkedIn": true,
+      "time": "2026-12-22T20:03:54.954Z",
+      "recordedBy": "Gate staff"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "n1",
+      "title": "Family science afternoon",
+      "message": "Join us in the school hall.",
+      "kind": "Event",
+      "date": "2026-12-24T20:03:54.954Z",
+      "createdBy": "School office"
+    }
+  ],
+  "schedule": [
+    {
+      "id": "sc1",
+      "title": "Term assessments",
+      "startDate": "2026-12-27T20:03:54.954Z",
+      "endDate": "2026-12-28T20:03:54.954Z",
+      "description": "Bring required materials."
+    }
+  ]
+}

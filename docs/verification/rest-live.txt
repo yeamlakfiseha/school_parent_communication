@@ -1,0 +1,10 @@
+GET http://127.0.0.1:31847/api/school-data
+Auth: none
+attendance: 1
+grades: 1
+behaviorReports: 1
+checkInOut: 1
+announcements: 1
+schedule: 1
+PASS: all six lists have records.
+PASS: local snapshot POST and read-back.

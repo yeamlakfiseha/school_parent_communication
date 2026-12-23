@@ -209,6 +209,49 @@ void main() {
     );
   });
 
+  test('a fresh file store restores saved attendance and grades', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'school-data-restore-test-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final first = ProviderContainer(
+      overrides: [
+        schoolRepositoryProvider.overrideWith(
+          (ref) => LocalSchoolRepository(
+            store: FileSchoolDataStore(directoryPath: directory.path),
+          ),
+        ),
+      ],
+    );
+    try {
+      await first.read(schoolDataProvider.future);
+      final writer = first.read(schoolDataProvider.notifier);
+      await writer.setAttendance('s-101', AttendanceStatus.late);
+      await writer.addGrade(
+        studentId: 's-101',
+        subject: 'Persistence check',
+        score: 93,
+      );
+    } finally {
+      first.dispose();
+    }
+
+    final reopened = LocalSchoolRepository(
+      store: FileSchoolDataStore(directoryPath: directory.path),
+    );
+    final restored = await reopened.loadInitialData();
+    expect(restored.grades.last.subject, 'Persistence check');
+    expect(restored.grades.last.score, 93);
+    expect(
+      restored.attendance.any(
+        (record) =>
+            record.studentId == 's-101' &&
+            record.status == AttendanceStatus.late,
+      ),
+      isTrue,
+    );
+  });
+
   test(
     'read-only repositories reject writes without replacing current data',
     () async {
