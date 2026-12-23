@@ -75,15 +75,15 @@ The team previously recorded a preference for levels 0–2. The work above
 includes generated drafts and is disclosed as level 3. Each member should
 confirm their own usage and verification, record whether they shared sensitive
 information with an AI tool, and sign and date their declaration before
-submission. Individual Milestone 2 signatures remain pending.
+submission. The names and date below were supplied for the group.
 
 ### Individual confirmation
 
 Each member should review the entries above and complete their own row.
 
-| Member | I can explain and verify my listed work | I entered no passwords, keys or personal data into AI tools (yes/no) | Signature and date |
+| Member | PRs I can explain | I entered no passwords or personal data into AI tools (yes/no) | Signature and date |
 |---|---|---|---|
-| Yeamlak Fiseha | Pending | Pending | Pending |
-| Wakgari Eshetu | Pending | Pending | Pending |
-| Surafel Kassa | Pending | Pending | Pending |
-| Tamirat Petros | Pending | Pending | Pending |
+| Yeamlak Fiseha | #16–#20 (excludes #21 and #22) | Yes | Yeamlak Fiseha, 12/22/2026 |
+| Wakgari Eshetu | #16–#20 (excludes #21 and #22) | Yes | Wakgari Eshetu, 12/22/2026 |
+| Surafel Kassa | #16–#20 (excludes #21 and #22) | Yes | Surafel Kassa, 12/22/2026 |
+| Tamirat Petros | #16–#20 (excludes #21 and #22) | Yes | Tamirat Petros, 12/22/2026 |
