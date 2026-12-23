@@ -84,17 +84,23 @@ also cover the four roles.
 
 ### Contributions and reviews
 
-The following merged PRs and submitted reviews were checked against GitHub.
+The table records the group's contributions and previously recorded reviews.
+PR #22 remains open for review.
 
-| Member | Merged contribution | Submitted reviews |
+| Member | Contributions | Submitted reviews |
 |---|---|---|
-| Yeamlak Fiseha | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) local persistence | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17), [#19](https://github.com/yeamlakfiseha/school_parent_communication/pull/19) |
-| Tamirat Petros | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17) QA and [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18) REST tests | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) |
+| Yeamlak Fiseha | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) local persistence and [#21](https://github.com/yeamlakfiseha/school_parent_communication/pull/21) follow-up adjustments | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17), [#19](https://github.com/yeamlakfiseha/school_parent_communication/pull/19) |
+| Tamirat Petros | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17) QA, [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18) REST tests and [#22](https://github.com/yeamlakfiseha/school_parent_communication/pull/22) integration and documentation (open) | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16) |
 | Wakgari Eshetu | [#19](https://github.com/yeamlakfiseha/school_parent_communication/pull/19) REST | [#16](https://github.com/yeamlakfiseha/school_parent_communication/pull/16), [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18), [#20](https://github.com/yeamlakfiseha/school_parent_communication/pull/20) |
 | Surafel Kassa | [#20](https://github.com/yeamlakfiseha/school_parent_communication/pull/20) Firebase | [#17](https://github.com/yeamlakfiseha/school_parent_communication/pull/17), [#18](https://github.com/yeamlakfiseha/school_parent_communication/pull/18) |
 
 PR #16 received a changes-requested review and an approval. PRs #17–#20
 have approvals. Review counts include submitted reviews, not informal comments.
+
+The group reported using AI for explanations on PRs #16–#20. Yeamlak also
+used AI review feedback to make adjustments in #21, and Tamirat used AI review
+feedback to make adjustments in #22. See [AI usage](AI_USAGE.md) for the
+reported usage levels and the record of generated work.
 
 ### Provisional self-score
 

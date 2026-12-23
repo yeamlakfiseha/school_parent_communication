@@ -50,7 +50,21 @@ Each member completes one row. List the files you can explain, including the one
 
 Date: 21 December 2026
 
-## Milestone 2 — disclosure in progress
+## Milestone 2 — AI usage and declarations
+
+The group reported the following uses. Tool names were not provided for the
+explanation and review sessions. Levels follow the Milestone 1 usage categories.
+
+| Member | PRs | Reported AI use | Level |
+|---|---|---|---|
+| Yeamlak Fiseha | #16, #21 | Used AI for explanations of the task and approach in #16. In #21, AI reviewed the code and Yeamlak made adjustments based on the feedback. | 1 for #16, 2 for #21 |
+| Wakgari Eshetu | #19 | Asked AI to explain parts of the task that were unclear. | 1 |
+| Surafel Kassa | #20 | Asked AI to explain parts of the task that were unclear. | 1 |
+| Tamirat Petros | #17, #18, #22 | Used AI for explanations in #17 and #18. In #22, AI reviewed work and Tamirat made adjustments based on the feedback. | 1 for explanations, 2 for review |
+
+The earlier disclosure also records generated drafts in the work below.
+These uses remain part of the disclosure alongside the reported explanations
+and reviews.
 
 | Tool | Scope | Level | Changes and verification |
 |---|---|---|---|
@@ -58,6 +72,18 @@ Date: 21 December 2026
 | Codex (GPT-6) | `backend/**`, REST verifier, accessibility tests and milestone documentation | 3 | Drafted the local Express/SQLite backend and checks, fixed a small-screen label, and ran backend, Dart and Flutter checks on the local integration branch. |
 
 The team previously recorded a preference for levels 0–2. The work above
-includes generated drafts and is disclosed as level 3. Each member must
-confirm their own actual usage and verification before submission. Individual
-Milestone 2 declarations and signatures remain pending.
+includes generated drafts and is disclosed as level 3. Each member should
+confirm their own usage and verification, record whether they shared sensitive
+information with an AI tool, and sign and date their declaration before
+submission. Individual Milestone 2 signatures remain pending.
+
+### Individual confirmation
+
+Each member should review the entries above and complete their own row.
+
+| Member | I can explain and verify my listed work | I entered no passwords, keys or personal data into AI tools (yes/no) | Signature and date |
+|---|---|---|---|
+| Yeamlak Fiseha | Pending | Pending | Pending |
+| Wakgari Eshetu | Pending | Pending | Pending |
+| Surafel Kassa | Pending | Pending | Pending |
+| Tamirat Petros | Pending | Pending | Pending |
