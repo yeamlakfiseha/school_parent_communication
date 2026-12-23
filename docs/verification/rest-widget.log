@@ -1,0 +1,7 @@
+Upgrading analysis_options.yaml to exclude build and platform directories.
+00:00 +0: loading test/features/school_data/rest_live_integration_test.dart
+00:00 +0: the REST data source reads all six lists over a socket
+00:00 +1: the parent screen provider serves the records from the server
+00:00 +2: with USE_REST_API=true the parent home shows the server announcement
+00:05 +3: with USE_REST_API=true the default providers read from REST
+00:05 +4: All tests passed!

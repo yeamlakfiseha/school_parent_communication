@@ -1,0 +1,3 @@
+PASS: live GET, POST and read-back
+PASS: stopped server reports network
+PASS: retry after server restart

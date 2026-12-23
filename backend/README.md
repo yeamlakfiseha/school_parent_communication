@@ -23,9 +23,12 @@ The start command runs `node src/server.js`. The default address is
 |---|---|---|
 | GET | `/health` | Checks the database and returns status, or HTTP 503 |
 | GET | `/api/school-data` | Returns the six lists consumed by Flutter, or HTTP 503 |
+| POST | `/api/school-data` | Validates and atomically replaces the six lists |
 
-There are no create, update or delete endpoints. The Flutter REST client
-currently supports GET only.
+The Flutter client sends a complete snapshot on save. POST replaces all six
+collections, including removing records omitted from the snapshot. Invalid
+snapshots return HTTP 400 and leave the database unchanged. This local demo
+endpoint has no authentication or concurrency protection.
 
 For a live check in PowerShell
 
@@ -78,4 +81,4 @@ npm test
 ```
 
 The tests exercise the HTTP response, health check, empty data, persistence,
-unavailable database and unsupported POST route.
+unavailable database, successful writes and rejected invalid writes.

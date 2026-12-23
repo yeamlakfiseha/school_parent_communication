@@ -1,0 +1,16 @@
+
+> parentlink-school-api@1.0.0 test
+> node --test
+
+✔ health and school-data return the Flutter response shape (570.8622ms)
+✔ empty databases return six empty lists (4.4981ms)
+✔ database persists across restarts without reseeding (74.1831ms)
+✔ unavailable database returns 503 without internal details (87.5871ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2069.4547
