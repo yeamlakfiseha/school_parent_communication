@@ -8,6 +8,7 @@
 // here means the app can load that server.
 
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:parentlink/core/network/api_client.dart';
 import 'package:parentlink/core/network/api_exception.dart';
@@ -50,6 +51,21 @@ Future<void> main(List<String> args) async {
         'PASS with notes: ${empty.map((entry) => entry.key).join(', ')} '
         'came back empty.',
       );
+    }
+    if (args.contains('--verify-write')) {
+      final uri = Uri.parse(baseUrl);
+      if (!const {'localhost', '127.0.0.1', '::1'}.contains(uri.host)) {
+        throw ArgumentError('--verify-write is limited to a local demo server');
+      }
+      // This endpoint replaces the entire snapshot. Use only with the
+      // isolated local demo database and no concurrent writers.
+      final original = await client.getJson('/api/school-data');
+      await client.postJson('/api/school-data', original);
+      final restored = await client.getJson('/api/school-data');
+      if (jsonEncode(original) != jsonEncode(restored)) {
+        throw StateError('Read-back differs after the snapshot write');
+      }
+      stdout.writeln('PASS: local snapshot POST and read-back.');
     }
   } on ApiException catch (error) {
     stderr.writeln('FAIL: ${error.kind.name}: ${error.message}');

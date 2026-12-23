@@ -88,3 +88,49 @@ export function readSchoolData(db) {
     schedule: rows('SELECT id, title, start_date AS startDate, end_date AS endDate, description FROM schedule ORDER BY id'),
   };
 }
+
+// The Flutter repository saves a complete snapshot. Validate it before any
+// deletion and replace all six collections in one transaction.
+export function writeSchoolData(db, data) {
+  const string = (value) => typeof value === 'string' && value.length > 0;
+  const date = (value) => string(value) && Number.isFinite(Date.parse(value));
+  const number = (value) => typeof value === 'number' && Number.isFinite(value);
+  const boolean = (value) => typeof value === 'boolean';
+  const oneOf = (...values) => (value) => values.includes(value);
+  const tables = [
+    ['attendance', 'attendance', { id: string, studentId: string, date, status: oneOf('present', 'absent', 'late'), recordedBy: string }],
+    ['grades', 'grades', { id: string, studentId: string, subject: string, score: number, term: string, date, recordedBy: string }],
+    ['behaviorReports', 'behavior_reports', { id: string, studentId: string, description: string, severity: oneOf('low', 'medium', 'high'), status: string, date, reportedBy: string }],
+    ['checkInOut', 'check_in_out', { id: string, studentId: string, checkedIn: boolean, time: date, recordedBy: string }],
+    ['announcements', 'announcements', { id: string, title: string, message: string, kind: string, date, createdBy: string }],
+    ['schedule', 'schedule', { id: string, title: string, startDate: date, endDate: date, description: string }],
+  ];
+  if (!data || typeof data !== 'object') throw new TypeError('Invalid snapshot');
+  for (const [key, , fields] of tables) {
+    const records = data[key];
+    if (!Array.isArray(records) || records.length > 10000) throw new TypeError(`Invalid ${key}`);
+    const ids = new Set();
+    for (const record of records) {
+      if (!record || typeof record !== 'object' ||
+          Object.entries(fields).some(([field, valid]) => !valid(record[field])) ||
+          ids.has(record.id)) throw new TypeError(`Invalid ${key} record`);
+      ids.add(record.id);
+    }
+  }
+  db.exec('BEGIN');
+  try {
+    for (const [key, table, fields] of tables) {
+      db.exec(`DELETE FROM ${table}`);
+      const columns = Object.keys(fields);
+      const insert = db.prepare(`INSERT INTO ${table} VALUES (${columns.map(() => '?').join(', ')})`);
+      for (const record of data[key]) {
+        insert.run(...columns.map((field) =>
+          typeof record[field] === 'boolean' ? Number(record[field]) : record[field]));
+      }
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}

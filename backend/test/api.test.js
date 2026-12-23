@@ -37,7 +37,22 @@ test('health and school-data return the Flutter response shape', async (t) => {
   assert.equal(data.behaviorReports[0].severity, 'low');
   assert.equal(data.checkInOut[0].checkedIn, true);
   assert.ok(Number.isFinite(Date.parse(data.schedule[0].startDate)));
-  assert.equal((await fetch(`${base}/api/school-data`, { method: 'POST' })).status, 404);
+  const updated = structuredClone(data);
+  updated.grades[0].score = 93;
+  const saved = await fetch(`${base}/api/school-data`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(updated),
+  });
+  assert.equal(saved.status, 200);
+  assert.equal((await (await fetch(`${base}/api/school-data`)).json()).grades[0].score, 93);
+  const invalid = await fetch(`${base}/api/school-data`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...updated, grades: [{ id: 'broken' }] }),
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal((await (await fetch(`${base}/api/school-data`)).json()).grades[0].score, 93);
 });
 
 test('empty databases return six empty lists', () => {

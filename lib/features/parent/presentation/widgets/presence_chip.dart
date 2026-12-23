@@ -34,13 +34,15 @@ class PresenceChip extends StatelessWidget {
         children: [
           Icon(_icon, size: dense ? 13 : 15, color: tint),
           const SizedBox(width: 5),
-          Text(
-            label(context),
-            style:
-                (dense
-                        ? Theme.of(context).textTheme.labelSmall
-                        : Theme.of(context).textTheme.labelMedium)
-                    ?.copyWith(color: tint, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              label(context),
+              style:
+                  (dense
+                          ? Theme.of(context).textTheme.labelSmall
+                          : Theme.of(context).textTheme.labelMedium)
+                      ?.copyWith(color: tint, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
