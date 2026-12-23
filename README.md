@@ -22,8 +22,8 @@ accounts use `parent@parentlink.test`, `teacher@parentlink.test`,
 - **REST** uses GET and POST `/api/school-data`. Start the local Express and
   SQLite demo with `cd backend`, `npm ci`, `npm start`. See
   [backend setup](backend/README.md) and [REST details](docs/rest-api.md).
-  On Android emulator run
-  `flutter run --dart-define=USE_REST_API=true --dart-define=API_BASE_URL=http://10.0.2.2:3000`.
+  On Android, use a backend URL reachable from the device. Local HTTP may be
+  restricted by the platform.
 - **Firebase** uses Authentication and Cloud Firestore. Supply project
   options through Dart defines. See [Firebase setup](docs/firebase-setup.md)
   for emulator configuration, collections and rules.

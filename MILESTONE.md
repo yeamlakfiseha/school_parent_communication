@@ -101,7 +101,7 @@ have approvals. Review counts include submitted reviews, not informal comments.
 | Criterion | Score | Evidence |
 |---|---:|---|
 | Local persistence | 2/2 | File restore tests and Android force-stop/relaunch verification passed. [Device output](docs/verification/android-persistence.txt). |
-| REST and Firebase | 2/2 | Local Express GET/POST and retry verified with the Dart client. Auth and Firestore emulator role checks passed. |
+| REST and Firebase | 2/2 provisional | Local Express GET/POST and retry verified with the Dart client. Firebase verification for the updated main requires team confirmation. |
 | Data-layer and main-flow tests | 2/2 | Integrated automated suite and [coverage report](docs/TEST_COVERAGE.md). |
 | README setup | 1/1 | Setup and source configuration documented. Android debug build and emulator launch verified. |
 | Individual oral check | 0/3 pending | Instructor assessment required. |
@@ -129,10 +129,8 @@ REST-enabled widget suite: +4: All tests passed!
 Express backend: 4 tests passed
 Android debug and x86_64 release APK builds: passed
 Android attendance force-stop and relaunch: passed
-Firebase Auth and Firestore: PASS, account sign-in and role access checks
 ```
 
-The three default skips cover two REST-enabled tests and the Firestore
-emulator check. See [coverage](docs/TEST_COVERAGE.md) and
-[live REST output](docs/verification/rest-live.txt) and
-[Firebase emulator output](docs/verification/firebase-emulator.log).
+These results precede the latest main integration and need a final rerun.
+See [coverage](docs/TEST_COVERAGE.md) and
+[live REST output](docs/verification/rest-live.txt).

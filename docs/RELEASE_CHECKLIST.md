@@ -8,7 +8,7 @@
 | Android builds | Debug and x86_64 release APK builds passed with Flutter 3.47.7. The release runner uses debug signing for local verification. |
 | REST backend | Local GET, POST, read-back and backend tests passed. |
 | REST-enabled widget flow | Four tests passed with a local fixture server. |
-| Firebase configuration and rules | Auth and Firestore emulator account, sign-in, role and denial checks passed. |
+| Firebase verification | Team confirmation pending on the updated main. |
 | Android persistence restart | Passed on Android 26 x86_64 emulator. Saved late attendance, force-stopped, relaunched and confirmed the selected value. [Output](verification/android-persistence.txt). |
 | Keyboard navigation | Sign-in Tab focus passed in a 360 × 640 widget test. |
 | Screen-reader labels | Sign-in and role navigation semantics passed in widget tests. Android accessibility labels were visible in the emulator UI tree. TalkBack speech was not tested. |

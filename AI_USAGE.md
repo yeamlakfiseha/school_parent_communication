@@ -55,7 +55,7 @@ Date: 21 December 2026
 | Tool | Scope | Level | Changes and verification |
 |---|---|---|---|
 | Codex (GPT-6) | QA tests and documentation in PRs #17–#18 | 3 | Drafted and edited tests and setup/coverage documentation, removed the duplicate Firebase adapter, ran Flutter analysis and tests, and updated the PR descriptions. |
-| Codex (GPT-6) | `backend/**`, REST verifier, Firebase emulator configuration, accessibility tests and milestone documentation | 3 | Drafted the local Express/SQLite backend and checks, added snapshot writes and emulator connection settings, fixed a small-screen label, and ran backend, Firebase emulator, Dart and Flutter checks. |
+| Codex (GPT-6) | `backend/**`, REST verifier, accessibility tests and milestone documentation | 3 | Drafted the local Express/SQLite backend and checks, fixed a small-screen label, and ran backend, Dart and Flutter checks on the local integration branch. |
 
 The team previously recorded a preference for levels 0–2. The work above
 includes generated drafts and is disclosed as level 3. Each member must

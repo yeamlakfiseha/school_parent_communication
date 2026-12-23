@@ -13,12 +13,11 @@ Dart 3.13.5.
 | Excluding generated Dart files | 2,495 / 2,996 (83.28%) |
 | REST-enabled widget suite | 4 passed |
 | Express backend tests | 4 passed |
-| Firebase Auth and Firestore emulators | Account, sign-in and role access checks passed |
+| Firebase verification on updated main | Team confirmation pending |
 
-The default suite skips two REST-enabled tests and the Firestore host smoke
-check. The REST tests passed in the separate REST-enabled run. The
-[Firebase emulator run](verification/firebase-emulator.log) exercised the
-actual rules with authenticated and unauthenticated requests.
+The default suite skipped two REST-enabled tests and a Firestore host smoke
+check. The REST tests passed in the separate REST-enabled run. These results
+precede the latest main integration.
 
 The raw report is [coverage/lcov.info](../coverage/lcov.info). Counts include
 files emitted by LCOV. Measured coverage exceeds the 60% target. Repeat the

@@ -23,9 +23,9 @@ flutter run --dart-define=USE_REST_API=true --dart-define=API_BASE_URL=http://10
 ```
 
 Use `http://127.0.0.1:3000` for a desktop app on the same machine.
-Firebase takes precedence when configured. Android may require local
-cleartext HTTP configuration. Stop the server and use Retry to check failure
-handling, then restart it and retry.
+Firebase takes precedence when configured. Android may restrict local HTTP
+connections. Stop the server and use Retry to check failure handling, then
+restart it and retry.
 
 ## Verification
 
