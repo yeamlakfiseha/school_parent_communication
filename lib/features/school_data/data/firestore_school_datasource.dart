@@ -142,6 +142,51 @@ class FirestoreSchoolDataSource {
     }
   }
 
+  /// Writes only what differs between [previous] and [next], so a user never
+  /// rewrites records that the security rules do not let them write.
+  Future<void> saveChanges(SchoolData previous, SchoolData next) async {
+    final batch = _firestore.batch();
+    var count = 0;
+
+    void diff<T>(
+      String collection,
+      List<T> before,
+      List<T> after,
+      String Function(T) idOf,
+      Map<String, dynamic> Function(T) toJson,
+    ) {
+      final old = {for (final r in before) idOf(r): r};
+      final target = _firestore.collection(collection);
+      for (final r in after) {
+        if (old.remove(idOf(r)) != r) {
+          batch.set(target.doc(idOf(r)), toJson(r));
+          count++;
+        }
+      }
+      for (final id in old.keys) {
+        batch.delete(target.doc(id));
+        count++;
+      }
+    }
+
+    diff<AttendanceRecord>(FirestoreCollections.attendance, previous.attendance,
+        next.attendance, (r) => r.id, (r) => r.toJson());
+    diff<GradeRecord>(FirestoreCollections.grades, previous.grades,
+        next.grades, (r) => r.id, (r) => r.toJson());
+    diff<BehaviorReport>(FirestoreCollections.behaviorReports,
+        previous.behaviorReports, next.behaviorReports, (r) => r.id,
+        (r) => r.toJson());
+    diff<CheckInOutRecord>(FirestoreCollections.checkInOut, previous.checkInOut,
+        next.checkInOut, (r) => r.id, (r) => r.toJson());
+    diff<SchoolAnnouncement>(FirestoreCollections.announcements,
+        previous.announcements, next.announcements, (r) => r.id,
+        (r) => r.toJson());
+    diff<ScheduleItem>(FirestoreCollections.schedule, previous.schedule,
+        next.schedule, (r) => r.id, (r) => r.toJson());
+
+    if (count > 0) await batch.commit();
+  }
+
   Future<void> saveAttendance(AttendanceRecord record) => _firestore
       .collection(FirestoreCollections.attendance)
       .doc(record.id)

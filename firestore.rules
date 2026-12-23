@@ -90,7 +90,8 @@ service cloud.firestore {
       allow read: if isParticipant();
       allow create: if isSignedIn() && (
         (request.auth.uid == request.resource.data.parentId &&
-          isLinkedParent(request.resource.data.studentId)) ||
+          isLinkedParent(request.resource.data.studentId) &&
+          get(/databases/$(database)/documents/users/$(request.resource.data.teacherId)).data.role == 'teacher') ||
         (request.auth.uid == request.resource.data.teacherId && isStaff())
       );
       allow update: if isParticipant() &&
