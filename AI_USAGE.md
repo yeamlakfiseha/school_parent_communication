@@ -83,7 +83,7 @@ Each member should review the entries above and complete their own row.
 
 | Member | PRs I can explain | I entered no passwords or personal data into AI tools (yes/no) | Signature and date |
 |---|---|---|---|
-| Yeamlak Fiseha | #16–#20 (excludes #21 and #22) | Yes | Yeamlak Fiseha, 12/22/2026 |
-| Wakgari Eshetu | #16–#20 (excludes #21 and #22) | Yes | Wakgari Eshetu, 12/22/2026 |
-| Surafel Kassa | #16–#20 (excludes #21 and #22) | Yes | Surafel Kassa, 12/22/2026 |
-| Tamirat Petros | #16–#20 (excludes #21 and #22) | Yes | Tamirat Petros, 12/22/2026 |
+| Yeamlak Fiseha | #16| Yes | Yeamlak Fiseha, 12/22/2026 |
+| Wakgari Eshetu | #19  | Yes | Wakgari Eshetu, 12/22/2026 |
+| Surafel Kassa | #20 | Yes | Surafel Kassa, 12/22/2026 |
+| Tamirat Petros | #17, #18 | Yes | Tamirat Petros, 12/22/2026 |
