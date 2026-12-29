@@ -12,13 +12,15 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/app_flavor.dart';
 import 'api_client.dart';
 
-/// Address of the school REST service.
-const String apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:3000',
-);
+/// Active build flavour (`dev` or `prod`).
+final appFlavorProvider = Provider<AppFlavor>((ref) => currentAppFlavor);
+
+/// Address of the school REST service, selected by [appFlavorProvider] unless
+/// overridden with `--dart-define=API_BASE_URL=...`.
+String get apiBaseUrl => resolveApiBaseUrl();
 
 /// Bearer token from the build settings. Empty means "no fixed token".
 ///
@@ -48,8 +50,9 @@ final apiAuthTokenProvider = Provider<String?>((ref) {
 
 /// The one client every data source shares.
 final apiClientProvider = Provider<ApiClient>((ref) {
+  final flavor = ref.watch(appFlavorProvider);
   final client = HttpApiClient(
-    baseUrl: apiBaseUrl,
+    baseUrl: resolveApiBaseUrl(flavor: flavor),
     readToken: () async => ref.read(apiAuthTokenProvider),
   );
   ref.onDispose(client.close);

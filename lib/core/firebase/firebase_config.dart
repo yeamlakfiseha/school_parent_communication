@@ -1,4 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:firebase_core/firebase_core.dart';
+
+import '../config/app_flavor.dart';
 
 /// Environment-based Firebase configuration so secrets and API keys are never
 /// committed to source control.
@@ -47,7 +51,15 @@ class FirebaseConfig {
 /// Initializes Firebase when environment options are provided; returns `false`
 /// in local demo/test mode or if initialization fails so non-Firebase sources
 /// remain usable.
-Future<bool> initializeFirebaseIfConfigured({FirebaseConfig? config}) async {
+///
+/// When [flavor] (or [currentAppFlavor]) uses emulators (`dev`), Auth and
+/// Firestore are pointed at the local Firebase emulators instead of live
+/// endpoints.
+Future<bool> initializeFirebaseIfConfigured({
+  FirebaseConfig? config,
+  AppFlavor? flavor,
+  FirebaseEmulatorConfig? emulatorConfig,
+}) async {
   final resolved = config ?? FirebaseConfig.fromEnvironment();
   if (!resolved.isConfigured) {
     return false;
@@ -55,6 +67,19 @@ Future<bool> initializeFirebaseIfConfigured({FirebaseConfig? config}) async {
   try {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(options: resolved.toFirebaseOptions());
+    }
+    final activeFlavor = flavor ?? currentAppFlavor;
+    if (activeFlavor.useEmulators) {
+      final emulators =
+          emulatorConfig ?? FirebaseEmulatorConfig.fromEnvironment();
+      FirebaseFirestore.instance.useFirestoreEmulator(
+        emulators.host,
+        emulators.firestorePort,
+      );
+      await fb_auth.FirebaseAuth.instance.useAuthEmulator(
+        emulators.host,
+        emulators.authPort,
+      );
     }
     return true;
   } on Object {
