@@ -26,9 +26,15 @@ jobs:
           test/role_accessibility_test.dart
           test/role_workflows_test.dart
           test/messaging_test.dart
+          test/core/network/api_client_test.dart
+          test/features/firebase/firestore_repositories_test.dart
           test/features/parent
           test/features/repositories
           test/features/students
           test/features/teacher
           test/features/school_data/school_data_provider_test.dart
           test/features/school_data/school_data_states_test.dart
+          test/features/school_data/data/rest_school_provider_test.dart
+          test/features/school_data/data/rest_validation_edge_test.dart
+          test/features/school_data/data/school_remote_datasource_test.dart
+          test/features/school_data/data/school_repository_impl_test.dart
