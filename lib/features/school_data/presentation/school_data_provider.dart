@@ -1,6 +1,7 @@
 // Generated with Claude, updated with Antigravity (Gemini 4 Hydrogen (High)), reviewed by Tamirat Petros
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:parentlink/core/config/app_flavor.dart';
 import 'package:parentlink/core/network/network_providers.dart';
 
 import '../../auth/presentation/auth_controller.dart';
@@ -37,13 +38,47 @@ enum SchoolDataSourceKind {
   inMemory,
 }
 
-/// Which source is active. Override it in a test to pin a source.
-final schoolDataSourceProvider = Provider<SchoolDataSourceKind>((ref) {
-  if (ref.watch(useFirebaseProvider)) {
+/// Resolves the active [SchoolDataSourceKind] for [flavor].
+///
+/// In `production`, silently falling back to local demo storage is disallowed:
+/// either Firebase or REST with a configured base URL must be active, otherwise
+/// a [StateError] is thrown so missing production configuration is reported
+/// clearly.
+SchoolDataSourceKind resolveSchoolDataSourceKind({
+  required bool useFirebase,
+  required bool useRest,
+  required AppFlavor flavor,
+  String? restBaseUrl,
+}) {
+  if (useFirebase) {
     return SchoolDataSourceKind.firebase;
   }
-  return useRestApi ? SchoolDataSourceKind.restApi : SchoolDataSourceKind.local;
-});
+  if (useRest) {
+    final resolvedUrl = restBaseUrl ?? resolveApiBaseUrl(flavor: flavor);
+    if (flavor.isProduction && resolvedUrl.trim().isEmpty) {
+      throw StateError(
+        'Production REST mode requires API_BASE_URL to be configured.',
+      );
+    }
+    return SchoolDataSourceKind.restApi;
+  }
+  if (flavor.isProduction) {
+    throw StateError(
+      'Production flavour requires Firebase or REST endpoint configuration. '
+      'Provide FIREBASE_* dart-defines or USE_REST_API=true with API_BASE_URL.',
+    );
+  }
+  return SchoolDataSourceKind.local;
+}
+
+/// Which source is active. Override it in a test to pin a source.
+final schoolDataSourceProvider = Provider<SchoolDataSourceKind>(
+  (ref) => resolveSchoolDataSourceKind(
+    useFirebase: ref.watch(useFirebaseProvider),
+    useRest: useRestApi,
+    flavor: ref.watch(appFlavorProvider),
+  ),
+);
 
 /// The active repository. This is the only place that picks a source.
 final schoolRepositoryProvider = Provider<SchoolRepository>(
