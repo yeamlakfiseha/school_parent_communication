@@ -8,52 +8,67 @@ import 'package:parentlink/features/school_data/presentation/school_data_provide
 
 void main() {
   group('resolveAppFlavor', () {
-    test('defaults to dev when unspecified or empty', () {
-      expect(resolveAppFlavor(flavorName: ''), AppFlavor.dev);
-      expect(resolveAppFlavor(), AppFlavor.dev);
+    test('defaults to development when unspecified or empty', () {
+      expect(resolveAppFlavor(flavorName: ''), AppFlavor.development);
+      expect(resolveAppFlavor(), AppFlavor.development);
     });
 
-    test('parses dev and prod case-insensitively', () {
-      expect(resolveAppFlavor(flavorName: 'dev'), AppFlavor.dev);
-      expect(resolveAppFlavor(flavorName: 'DEV'), AppFlavor.dev);
-      expect(resolveAppFlavor(flavorName: 'prod'), AppFlavor.prod);
-      expect(resolveAppFlavor(flavorName: 'PROD'), AppFlavor.prod);
+    test('parses development and production case-insensitively', () {
+      expect(
+        resolveAppFlavor(flavorName: 'development'),
+        AppFlavor.development,
+      );
+      expect(
+        resolveAppFlavor(flavorName: 'DEVELOPMENT'),
+        AppFlavor.development,
+      );
+      expect(
+        resolveAppFlavor(flavorName: 'production'),
+        AppFlavor.production,
+      );
+      expect(
+        resolveAppFlavor(flavorName: 'PRODUCTION'),
+        AppFlavor.production,
+      );
     });
 
     test('throws ArgumentError on unknown flavour', () {
       expect(() => resolveAppFlavor(flavorName: 'staging'), throwsArgumentError);
+      expect(() => resolveAppFlavor(flavorName: 'dev'), throwsArgumentError);
+      expect(() => resolveAppFlavor(flavorName: 'prod'), throwsArgumentError);
     });
   });
 
   group('endpoint and emulator selection by flavour', () {
-    test('dev flavour enables emulators and selects local test server', () {
-      expect(AppFlavor.dev.useEmulators, isTrue);
+    test('development flavour enables emulators and selects local test server', () {
+      expect(AppFlavor.development.useEmulators, isTrue);
       expect(
-        resolveApiBaseUrl(flavor: AppFlavor.dev, isAndroid: true),
+        resolveApiBaseUrl(flavor: AppFlavor.development, isAndroid: true),
         'http://10.0.2.2:3000',
       );
       expect(
-        resolveApiBaseUrl(flavor: AppFlavor.dev, isAndroid: false),
+        resolveApiBaseUrl(flavor: AppFlavor.development, isAndroid: false),
         'http://127.0.0.1:3000',
       );
     });
 
-    test('prod flavour disables emulators and selects real endpoint', () {
-      expect(AppFlavor.prod.useEmulators, isFalse);
+    test('production flavour disables emulators and has no hardcoded URL', () {
+      expect(AppFlavor.production.useEmulators, isFalse);
+      expect(productionApiBaseUrl, isEmpty);
       expect(
-        resolveApiBaseUrl(flavor: AppFlavor.prod, isAndroid: true),
-        productionApiBaseUrl,
+        resolveApiBaseUrl(flavor: AppFlavor.production, isAndroid: true),
+        isEmpty,
       );
       expect(
-        resolveApiBaseUrl(flavor: AppFlavor.prod, isAndroid: false),
-        productionApiBaseUrl,
+        resolveApiBaseUrl(flavor: AppFlavor.production, isAndroid: false),
+        isEmpty,
       );
     });
 
     test('explicit API_BASE_URL override wins for any flavour', () {
       expect(
         resolveApiBaseUrl(
-          flavor: AppFlavor.prod,
+          flavor: AppFlavor.production,
           overrideUrl: 'https://custom.example.com',
         ),
         'https://custom.example.com',
@@ -62,14 +77,14 @@ void main() {
 
     test('apiClientProvider uses flavour-selected base URL', () {
       final devContainer = ProviderContainer(
-        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.dev)],
+        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.development)],
       );
       addTearDown(devContainer.dispose);
       final devClient = devContainer.read(apiClientProvider) as HttpApiClient;
-      expect(devClient.baseUrl, resolveApiBaseUrl(flavor: AppFlavor.dev));
+      expect(devClient.baseUrl, resolveApiBaseUrl(flavor: AppFlavor.development));
 
       final prodContainer = ProviderContainer(
-        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.prod)],
+        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.production)],
       );
       addTearDown(prodContainer.dispose);
       final prodClient =
@@ -79,52 +94,70 @@ void main() {
   });
 
   group('production configuration guard', () {
-    test('dev falls back to local storage when Firebase and REST are off', () {
-      expect(
-        resolveSchoolDataSourceKind(
-          useFirebase: false,
-          useRest: false,
-          flavor: AppFlavor.dev,
-        ),
-        SchoolDataSourceKind.local,
-      );
-    });
+    test(
+      'development falls back to local storage when Firebase and REST are off',
+      () {
+        expect(
+          resolveSchoolDataSourceKind(
+            useFirebase: false,
+            useRest: false,
+            flavor: AppFlavor.development,
+          ),
+          SchoolDataSourceKind.local,
+        );
+      },
+    );
 
-    test('prod throws StateError instead of falling back to local storage', () {
+    test(
+      'production throws StateError instead of falling back to local storage',
+      () {
+        expect(
+          () => resolveSchoolDataSourceKind(
+            useFirebase: false,
+            useRest: false,
+            flavor: AppFlavor.production,
+          ),
+          throwsStateError,
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            appFlavorProvider.overrideWithValue(AppFlavor.production),
+            useFirebaseProvider.overrideWithValue(false),
+          ],
+        );
+        addTearDown(container.dispose);
+        expect(
+          () => container.read(schoolDataSourceProvider),
+          throwsA(
+            predicate<Object>(
+              (e) => e.toString().contains(
+                'Production flavour requires Firebase or REST',
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    test('production throws StateError when REST is enabled without API_BASE_URL', () {
       expect(
         () => resolveSchoolDataSourceKind(
           useFirebase: false,
-          useRest: false,
-          flavor: AppFlavor.prod,
+          useRest: true,
+          flavor: AppFlavor.production,
+          restBaseUrl: '',
         ),
         throwsStateError,
       );
-
-      final container = ProviderContainer(
-        overrides: [
-          appFlavorProvider.overrideWithValue(AppFlavor.prod),
-          useFirebaseProvider.overrideWithValue(false),
-        ],
-      );
-      addTearDown(container.dispose);
-      expect(
-        () => container.read(schoolDataSourceProvider),
-        throwsA(
-          predicate<Object>(
-            (e) => e.toString().contains(
-              'Production flavour requires Firebase or REST',
-            ),
-          ),
-        ),
-      );
     });
 
-    test('prod selects firebase or restApi when configured', () {
+    test('production selects firebase or restApi when configured', () {
       expect(
         resolveSchoolDataSourceKind(
           useFirebase: true,
           useRest: false,
-          flavor: AppFlavor.prod,
+          flavor: AppFlavor.production,
         ),
         SchoolDataSourceKind.firebase,
       );
@@ -132,7 +165,8 @@ void main() {
         resolveSchoolDataSourceKind(
           useFirebase: false,
           useRest: true,
-          flavor: AppFlavor.prod,
+          flavor: AppFlavor.production,
+          restBaseUrl: 'https://school.example.com',
         ),
         SchoolDataSourceKind.restApi,
       );

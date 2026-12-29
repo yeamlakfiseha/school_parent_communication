@@ -40,21 +40,29 @@ enum SchoolDataSourceKind {
 
 /// Resolves the active [SchoolDataSourceKind] for [flavor].
 ///
-/// In `prod`, silently falling back to local demo storage is disallowed: either
-/// Firebase or REST must be configured, otherwise a [StateError] is thrown so
-/// missing production configuration is reported clearly.
+/// In `production`, silently falling back to local demo storage is disallowed:
+/// either Firebase or REST with a configured base URL must be active, otherwise
+/// a [StateError] is thrown so missing production configuration is reported
+/// clearly.
 SchoolDataSourceKind resolveSchoolDataSourceKind({
   required bool useFirebase,
   required bool useRest,
   required AppFlavor flavor,
+  String? restBaseUrl,
 }) {
   if (useFirebase) {
     return SchoolDataSourceKind.firebase;
   }
   if (useRest) {
+    final resolvedUrl = restBaseUrl ?? resolveApiBaseUrl(flavor: flavor);
+    if (flavor.isProduction && resolvedUrl.trim().isEmpty) {
+      throw StateError(
+        'Production REST mode requires API_BASE_URL to be configured.',
+      );
+    }
     return SchoolDataSourceKind.restApi;
   }
-  if (flavor.isProd) {
+  if (flavor.isProduction) {
     throw StateError(
       'Production flavour requires Firebase or REST endpoint configuration. '
       'Provide FIREBASE_* dart-defines or USE_REST_API=true with API_BASE_URL.',

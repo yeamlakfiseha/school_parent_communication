@@ -15,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_flavor.dart';
 import 'api_client.dart';
 
-/// Active build flavour (`dev` or `prod`).
+/// Active build flavour (`development` or `production`).
 final appFlavorProvider = Provider<AppFlavor>((ref) => currentAppFlavor);
 
 /// Address of the school REST service, selected by [appFlavorProvider] unless
@@ -31,12 +31,12 @@ const String apiTokenFromEnvironment = String.fromEnvironment(
   defaultValue: '',
 );
 
-/// Use the REST service instead of the in-memory demo data.
+/// Use the REST service instead of the in-memory/local demo data.
 ///
-/// Off by default so widget tests and the offline walkthrough keep working.
+/// Enabled by default for the `development` flavour and off in widget tests.
 const bool useRestApi = bool.fromEnvironment(
   'USE_REST_API',
-  defaultValue: false,
+  defaultValue: String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'development',
 );
 
 /// The token the REST client sends with each request.

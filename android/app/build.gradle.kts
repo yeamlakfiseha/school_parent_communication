@@ -38,13 +38,13 @@ android {
 
     flavorDimensions += "environment"
     productFlavors {
-        create("dev") {
+        create("development") {
             dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            applicationIdSuffix = ".development"
+            versionNameSuffix = "-development"
             manifestPlaceholders["appName"] = "ParentLink Dev"
         }
-        create("prod") {
+        create("production") {
             dimension = "environment"
             manifestPlaceholders["appName"] = "ParentLink"
         }

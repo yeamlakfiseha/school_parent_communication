@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Build flavour controlling whether the app targets local emulators and the
-/// test server (`dev`) or real endpoints (`prod`).
+/// test server (`development`) or real endpoints (`production`).
 enum AppFlavor {
-  dev,
-  prod;
+  development,
+  production;
 
-  bool get isDev => this == AppFlavor.dev;
-  bool get isProd => this == AppFlavor.prod;
-  bool get useEmulators => isDev;
+  bool get isDevelopment => this == AppFlavor.development;
+  bool get isProduction => this == AppFlavor.production;
+  bool get useEmulators => isDevelopment;
 }
 
 const String _envFlavor = String.fromEnvironment('APP_FLAVOR');
@@ -26,25 +26,25 @@ const int _envAuthEmulatorPort = int.fromEnvironment(
   defaultValue: 9099,
 );
 
-/// Production REST endpoint used when building the `prod` flavour without an
-/// explicit `API_BASE_URL` override.
-const String productionApiBaseUrl = 'https://api.parentlink.app';
+/// Production REST endpoint. Intentionally empty until a hosted server URL
+/// is configured or passed via `--dart-define=API_BASE_URL=...`.
+const String productionApiBaseUrl = '';
 
 /// Resolves the active [AppFlavor] from `--flavor` (`appFlavor`),
 /// `--dart-define=APP_FLAVOR=...`, or an explicit [flavorName] for tests.
 ///
-/// Defaults to [AppFlavor.dev] when no flavour is specified so local runs and
-/// widget tests never target production endpoints by accident.
+/// Defaults to [AppFlavor.development] when no flavour is specified so local
+/// runs and widget tests never target production endpoints by accident.
 AppFlavor resolveAppFlavor({String? flavorName}) {
   final raw = (flavorName ?? appFlavor ?? _envFlavor).trim().toLowerCase();
-  if (raw.isEmpty) return AppFlavor.dev;
+  if (raw.isEmpty) return AppFlavor.development;
   return switch (raw) {
-    'dev' => AppFlavor.dev,
-    'prod' => AppFlavor.prod,
+    'development' => AppFlavor.development,
+    'production' => AppFlavor.production,
     _ => throw ArgumentError.value(
       raw,
       'flavorName',
-      'Unsupported flavour. Expected "dev" or "prod".',
+      'Unsupported flavour. Expected "development" or "production".',
     ),
   };
 }
@@ -64,8 +64,8 @@ String resolveLocalHost({String? overrideHost, bool? isAndroid}) {
 /// Resolves the REST API base URL for [flavor].
 ///
 /// An explicit `API_BASE_URL` dart-define (or [overrideUrl]) always wins;
-/// otherwise `dev` selects the local test server and `prod` selects
-/// [productionApiBaseUrl].
+/// otherwise `development` selects the local test server and `production`
+/// returns [productionApiBaseUrl].
 String resolveApiBaseUrl({
   AppFlavor? flavor,
   String? overrideUrl,
@@ -74,7 +74,7 @@ String resolveApiBaseUrl({
   final explicit = (overrideUrl ?? _envApiBaseUrl).trim();
   if (explicit.isNotEmpty) return explicit;
   final resolvedFlavor = flavor ?? currentAppFlavor;
-  if (resolvedFlavor.isProd) return productionApiBaseUrl;
+  if (resolvedFlavor.isProduction) return productionApiBaseUrl;
   final host = resolveLocalHost(isAndroid: isAndroid);
   return 'http://$host:3000';
 }

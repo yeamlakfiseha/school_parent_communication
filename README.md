@@ -17,28 +17,36 @@ application ID so both can be installed side by side:
 
 | Flavour | Application ID | Endpoints |
 |---|---|---|
-| `dev` | `com.parentlink.app.dev` | Firebase emulators (`10.0.2.2:9099` auth, `10.0.2.2:8080` Firestore) and the local REST test server (`http://10.0.2.2:3000`). Cleartext HTTP is allowed only in this flavour. |
-| `prod` | `com.parentlink.app` | Real Firebase project and hosted REST endpoint (`https://api.parentlink.app` or `API_BASE_URL`). No emulator or test-server defaults, and no silent fallback to local storage. |
+| `development` | `com.parentlink.app.development` | Firebase emulators (`10.0.2.2:9099` auth, `10.0.2.2:8080` Firestore) and the local REST test server (`http://10.0.2.2:3000`, with `USE_REST_API` enabled by default). Cleartext HTTP is allowed only in this flavour. |
+| `production` | `com.parentlink.app` | Real Firebase project and hosted REST endpoint supplied via `--dart-define` flags. No emulator or test-server defaults, no hardcoded production URL, and no silent fallback to local storage. |
 
 The selected flavour is passed to Dart via `--flavor` (`appFlavor`) or
 `--dart-define=APP_FLAVOR=...` and resolved by
-`lib/core/config/app_flavor.dart`. In `prod`, either Firebase or REST
-(`USE_REST_API=true`) must be configured; otherwise `schoolDataSourceProvider`
-throws a `StateError` instead of silently falling back to local storage.
+`lib/core/config/app_flavor.dart`. In `production`, either Firebase or REST
+(`USE_REST_API=true` with `API_BASE_URL`) must be configured; otherwise
+`schoolDataSourceProvider` throws a `StateError` instead of silently falling
+back to local storage.
 
-Start the local test server for `dev` with `cd backend`, `npm ci`, `npm start`,
-then run:
+Start the local test server for `development` with `cd backend`, `npm ci`,
+`npm start`, then run:
 
 ```sh
-flutter run --flavor dev
+flutter run --flavor development
 ```
 
-For `prod`, pass the real endpoint configuration, for example:
+For `production`, pass your real Firebase or REST configuration (then open the
+built app and verify data loads), for example:
 
 ```sh
-flutter run --flavor prod \
+flutter run --flavor production \
   --dart-define=USE_REST_API=true \
-  --dart-define=API_BASE_URL=https://api.parentlink.app \
+  --dart-define=API_BASE_URL=https://your-server.example.com
+```
+
+Or with Firebase:
+
+```sh
+flutter run --flavor production \
   --dart-define=FIREBASE_API_KEY=... \
   --dart-define=FIREBASE_APP_ID=... \
   --dart-define=FIREBASE_MESSAGING_SENDER_ID=... \
