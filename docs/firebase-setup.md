@@ -18,6 +18,19 @@ flutter run \
 
 When these variables are omitted, `initializeFirebaseIfConfigured()` returns `false` and the app falls back to the in-memory repositories for local demo and widget tests.
 
+The production Firebase project is `parenlink-production`, with Android package
+`com.parentlink.app`. The downloaded Android configuration is kept locally in
+`firebase-android-config.txt`, which is ignored by Git. Use the helper scripts
+to pass its values to Flutter without printing the API key:
+
+```sh
+tool/run_production_firebase.sh
+tool/build_production_firebase.sh
+```
+
+The production build uses Firebase instead of the synthetic REST backend. Do
+not commit `firebase-android-config.txt`, API credentials, or passwords.
+
 Sensitive files (`google-services.json`, `GoogleServiceInfo.plist`, `.env*`, `lib/firebase_options.dart`) are excluded in `.gitignore`.
 
 ## 2. Firestore collections
@@ -41,3 +54,9 @@ Sensitive files (`google-services.json`, `GoogleServiceInfo.plist`, `.env*`, `li
 - Teachers, school leaders, and app admins have appropriate staff/admin permissions.
 
 Unit tests in `test/features/firebase/` validate auth error mapping, Firestore data sources/repositories, and security-rule behavior using `fake_cloud_firestore`, `firebase_auth_mocks`, and `fake_firebase_security_rules`.
+
+The deployed rules can be updated with:
+
+```sh
+firebase deploy --only firestore:rules --project parenlink-production
+```
