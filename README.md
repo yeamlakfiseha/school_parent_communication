@@ -25,9 +25,18 @@ screens for parents, teachers, school leaders and administrators.
 
 ## Screenshots
 
-| Login | Child detail | Mark attendance | Chat |
+Screenshots below were captured from a development-flavour build on Android 13
+(TECNO KJ6) using fictional demo records. See `docs/screenshots/` for the
+image files.
+
+| Login | Parent home (child status) | Teacher attendance | QR check-in |
 |---|---|---|---|
-| ![Login](docs/sketches/login.png) | ![Child detail](docs/sketches/child-detail.png) | ![Mark attendance](docs/sketches/mark-attendance.png) | ![Chat](docs/sketches/chat.png) |
+| ![Login](docs/screenshots/login.png) | ![Parent home](docs/screenshots/parent-home.png) | ![Teacher attendance](docs/screenshots/teacher-attendance.png) | ![QR check-in](docs/screenshots/qr-check-in.png) |
+
+| AI term summary | School announcements |
+|---|---|
+| ![AI term summary](docs/screenshots/ai-term-summary.png) | ![School announcements](docs/screenshots/announcements.png) |
+
 
 ## Architecture
 

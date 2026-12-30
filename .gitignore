@@ -18,9 +18,9 @@ build/
 .firebase/
 firebase-debug.log
 firestore-debug.log
-production-build.log
-firebase-android-config.txt
 android/app/google-services.json
 ios/Runner/GoogleServiceInfo.plist
 macos/Runner/GoogleServiceInfo.plist
 lib/firebase_options.dart
+production-build.log
+firebase-android-config.txt

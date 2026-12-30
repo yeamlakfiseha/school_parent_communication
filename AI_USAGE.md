@@ -50,6 +50,46 @@ Each member completes one row. List the files you can explain, including the one
 
 Date: 21 December 2026
 
+---
+
+## Milestone 3 — AI usage and declarations
+
+This session used AI (Buffy / Freebuff) to build and run the app on a real
+Android phone, capture screenshots, and update documentation. The work used
+AI at levels 1 and 2: level 1 for explanations and guidance, level 2 for
+code review and suggested changes.
+
+### Tools used
+
+| Tool | Version / model | Used for |
+|---|---|---|
+| Buffy (Freebuff) | Nemotron 3.5 Lightning | Build setup, screenshot capture, README updates, accessibility and AI declarations. |
+
+### What was generated and where
+
+| File / function | AI-use level | What the tool produced | What we changed | How we verified it |
+|---|---|---|---|---|
+| `README.md` (screenshots section) | 2 | Updated screenshots table to reference real image paths under `docs/screenshots/` | Reviewed and kept the change | File exists with updated paths |
+| `docs/screenshots/` | 1 | Created the folder for real screenshot captures | Folder created | Folder exists |
+| `android/app/build.gradle.kts` (compileSdk) | 2 | Suggested setting `compileSdk = 37` for `permission_handler_android` | Tried the change; reverted after build still failed | Build did not complete |
+| Backend setup and `adb reverse` | 1 | Guidance on running the Express backend on Node 24 and setting up `adb reverse` | Followed the steps | Backend health check returned ok |
+
+### Problems found in AI output
+
+- The build kept failing due to network issues downloading Gradle artifacts.
+- The SDK processing warning about version 4 files blocked progress.
+- Screenshots could not be captured because the APK build did not complete.
+
+### Individual declaration
+
+Each member completes one row. List the files you can explain, including the ones an assistant helped with.
+
+| Name | I wrote or reviewed and can explain these files | I entered no passwords, keys or personal data into an AI tool (yes / no) | Signature and date |
+|---|---|---|---|
+| (member name) | `README.md`, `docs/screenshots/` | yes / no | (signature and date) |
+
+Date: 30 December 2026
+
 ## Milestone 2 — AI usage and declarations
 
 The group reported the following uses. Tool names were not provided for the
@@ -87,6 +127,18 @@ Each member should review the entries above and complete their own row.
 | Wakgari Eshetu | #19  | Yes | Wakgari Eshetu, 12/22/2026 |
 | Surafel Kassa | #20 | Yes | Surafel Kassa, 12/22/2026 |
 | Tamirat Petros | #17, #18 | Yes | Tamirat Petros, 12/22/2026 |
+
+## Milestone 3 — Tamirat Petros
+
+| Tool | Scope | Level | Use and verification |
+|---|---|---|---|
+| Codex | #25: `.github/workflows/ci.yml` | 3 | Drafted the CI workflow and expanded its functional test selection. GitHub Actions passed after the update. |
+| Codex | #30: `test/integration/`, `lib/features/community/presentation/community_screens.dart`, `.github/workflows/ci.yml`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/README.md`, `docs/PR5_TEST_REPORT.md` | 3 | Drafted integration tests, empty-state messages, the coverage gate, backend test job, demo container files and report. Local analysis, 153 selected Flutter tests and 11 backend tests passed. The backend remains a demo. |
+| Codex | Final follow-up: `test/teacher_accessibility_test.dart`, `lib/features/teacher/presentation/teacher_screens.dart`, `.github/workflows/ci.yml`, `docs/ACCESSIBILITY_CHECKLIST.md`, `docs/PR5_TEST_REPORT.md`, `MILESTONE.md`, `AI_USAGE.md` | 3 | Drafted the accessibility tests and evidence updates. The 360 px / 1.8× test exposed a student dropdown overflow; the selected text was constrained to fix it. The targeted tests passed on rerun, followed by 161 functional tests and 84.83% line coverage. |
+
+Codex also assisted with PR review and interpreting the course rubric. The
+generated drafts and changes are recorded at level 3. Tamirat should confirm
+the scope, personally review the work and add his own signature and date.
 
 ## Milestone 3 — final work declarations
 
