@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/parent_link_widgets.dart';
+import '../../qr_scanner/domain/camera_scanner_service.dart';
+import '../../qr_scanner/presentation/qr_scanner_providers.dart';
 import '../../school_data/domain/school_record.dart';
 import '../../school_data/presentation/school_data_provider.dart';
 import '../../school_data/presentation/school_data_state.dart';
@@ -418,6 +420,200 @@ class QrScannerScreen extends ConsumerStatefulWidget {
 class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   String? _studentId;
   var _checkedIn = true;
+  CameraPermissionOutcome? _permissionOutcome;
+  var _requestingPermission = false;
+  var _processingScan = false;
+  String? _scanFeedback;
+  String? _lastScannedRaw;
+
+  Future<void> _requestCamera() async {
+    setState(() {
+      _requestingPermission = true;
+      _scanFeedback = null;
+      _lastScannedRaw = null;
+    });
+    final outcome = await ref
+        .read(cameraScannerServiceProvider)
+        .requestPermission();
+    if (!mounted) return;
+    setState(() {
+      _permissionOutcome = outcome;
+      _requestingPermission = false;
+    });
+  }
+
+  Future<void> _openSettings() async {
+    await ref.read(cameraScannerServiceProvider).openAppSettings();
+  }
+
+  Future<void> _handleCodeDetected(
+    String rawValue,
+    List<Student> students,
+  ) async {
+    if (_processingScan || rawValue == _lastScannedRaw) return;
+    final matchedId = parseStudentIdFromQr(rawValue, students);
+    if (matchedId == null) {
+      setState(() {
+        _lastScannedRaw = rawValue;
+        _scanFeedback =
+            'Unrecognized QR code "$rawValue". Select the student manually below.';
+      });
+      return;
+    }
+
+    setState(() {
+      _processingScan = true;
+      _lastScannedRaw = rawValue;
+      _studentId = matchedId;
+      _scanFeedback = null;
+    });
+
+    final studentName = students
+        .firstWhere((s) => s.id == matchedId)
+        .name;
+    try {
+      await ref.read(schoolDataProvider.future);
+      await ref
+          .read(schoolDataProvider.notifier)
+          .recordCheckIn(matchedId, checkedIn: _checkedIn);
+      if (!mounted) return;
+      final actionLabel = _checkedIn ? 'Check-in' : 'Check-out';
+      setState(() {
+        _scanFeedback = '$actionLabel recorded for $studentName.';
+      });
+      _showMessage(context, '$actionLabel recorded for $studentName.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _lastScannedRaw = null;
+        _scanFeedback = 'Could not save check-in record for $studentName.';
+      });
+      _showMessage(context, 'Could not save check-in record.');
+    } finally {
+      if (mounted) setState(() => _processingScan = false);
+    }
+  }
+
+  Widget _buildScannerArea(
+    BuildContext context,
+    List<Student> students,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final outcome = _permissionOutcome;
+
+    if (_requestingPermission) {
+      return Container(
+        height: 220,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const CircularProgressIndicator(),
+      );
+    }
+
+    if (outcome == CameraPermissionOutcome.granted ||
+        outcome == CameraPermissionOutcome.limited) {
+      final previewBuilder = ref.watch(qrPreviewBuilderProvider);
+      return Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 220,
+              width: double.infinity,
+              child: previewBuilder(
+                context,
+                (raw) => _handleCodeDetected(raw, students),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            cameraPermissionMessage(outcome!),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (outcome == CameraPermissionOutcome.limited) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: _openSettings,
+              icon: const Icon(Icons.settings_outlined),
+              label: const Text('Open settings'),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => setState(() {
+              _permissionOutcome = null;
+              _lastScannedRaw = null;
+            }),
+            icon: const Icon(Icons.videocam_off_outlined),
+            label: const Text('Stop camera'),
+          ),
+        ],
+      );
+    }
+
+    final icon = switch (outcome) {
+      CameraPermissionOutcome.denied => Icons.no_photography_outlined,
+      CameraPermissionOutcome.permanentlyDenied => Icons.lock_outline,
+      CameraPermissionOutcome.restricted => Icons.policy_outlined,
+      CameraPermissionOutcome.unavailable => Icons.videocam_off_outlined,
+      _ => Icons.qr_code_2,
+    };
+
+    return Column(
+      children: [
+        Container(
+          width: 180,
+          height: 180,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Icon(
+            icon,
+            size: 96,
+            color: outcome == null ? scheme.primary : scheme.error,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          outcome == null
+              ? 'Scan a student ID QR code with the camera.'
+              : cameraPermissionMessage(outcome),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 12),
+        if (outcome == CameraPermissionOutcome.permanentlyDenied)
+          FilledButton.icon(
+            onPressed: _openSettings,
+            icon: const Icon(Icons.settings_outlined),
+            label: const Text('Open settings'),
+          )
+        else if (outcome == CameraPermissionOutcome.denied)
+          FilledButton.icon(
+            onPressed: _requestCamera,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try again'),
+          )
+        else if (outcome == null)
+          FilledButton.icon(
+            onPressed: _requestCamera,
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: const Text('Enable camera'),
+          ),
+        if (outcome == CameraPermissionOutcome.permanentlyDenied)
+          TextButton(
+            onPressed: _requestCamera,
+            child: const Text('Check again'),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -434,7 +630,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         const PageIntro(
           eyebrow: 'Arrival log',
           title: 'Student check-in',
-          subtitle: 'Milestone 1 demo: choose a student to simulate a QR scan.',
+          subtitle:
+              'Scan a student ID QR code or pick a student manually if the code is unreadable.',
         ),
         Padding(
           padding: const EdgeInsets.all(16),
@@ -443,33 +640,29 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               padding: const EdgeInsets.all(22),
               child: Column(
                 children: [
-                  Container(
-                    width: 180,
-                    height: 180,
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(20),
+                  _buildScannerArea(context, students),
+                  if (_scanFeedback != null) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _scanFeedback!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                    child: Icon(
-                      Icons.qr_code_2,
-                      size: 108,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Camera scanning is planned for the next milestone.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'For this walkthrough, select the student whose ID would be scanned.',
-                    textAlign: TextAlign.center,
-                  ),
+                  ],
                   const SizedBox(height: 18),
+                  const Divider(),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Manual fallback (if the QR code is unreadable):',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: selectedStudentId,
                     decoration: const InputDecoration(labelText: 'Student'),
@@ -491,8 +684,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                       ButtonSegment(value: false, label: Text('Check out')),
                     ],
                     selected: {_checkedIn},
-                    onSelectionChanged: (value) =>
-                        setState(() => _checkedIn = value.first),
+                    onSelectionChanged: (value) => setState(() {
+                      _checkedIn = value.first;
+                      _lastScannedRaw = null;
+                    }),
                     showSelectedIcon: false,
                   ),
                   const SizedBox(height: 18),
@@ -503,6 +698,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                           ? null
                           : () async {
                               try {
+                                await ref.read(schoolDataProvider.future);
                                 await ref
                                     .read(schoolDataProvider.notifier)
                                     .recordCheckIn(
