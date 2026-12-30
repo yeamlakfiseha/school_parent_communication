@@ -256,13 +256,17 @@ class _ReportEntryScreenState extends ConsumerState<ReportEntryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: selectedStudentId,
                     decoration: const InputDecoration(labelText: 'Student'),
                     items: [
                       for (final student in students)
                         DropdownMenuItem(
                           value: student.id,
-                          child: Text(student.name),
+                          child: Text(
+                            student.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                     onChanged: (value) {

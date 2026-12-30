@@ -3,6 +3,7 @@ name: Flutter CI
 on:
   push:
     branches: [main]
+    tags: [final]
   pull_request:
     branches: [main]
 
@@ -24,6 +25,7 @@ jobs:
           test/app_navigation_test.dart
           test/login_accessibility_test.dart
           test/role_accessibility_test.dart
+          test/teacher_accessibility_test.dart
           test/role_workflows_test.dart
           test/messaging_test.dart
           test/integration

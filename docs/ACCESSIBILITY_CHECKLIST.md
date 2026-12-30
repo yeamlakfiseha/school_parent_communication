@@ -8,3 +8,16 @@
 - [ ] Check color contrast with an accessibility tool.
 - [ ] Check keyboard navigation, focus order, and focus restoration.
 - [ ] Record the final accessibility pass on the integrated release build.
+
+## Tamirat — functional widget checks
+
+`test/teacher_accessibility_test.dart` covers teacher attendance and report
+entry at 360 px and 900 px with 1.0× and 1.8× text. All eight cases passed
+after fixing a student dropdown overflow at 360 px with large text. The
+dropdown now constrains its selected text to the available width.
+
+The existing login and role-navigation widget tests also passed, including
+login keyboard focus, semantic labels and the tested theme contrast pairs.
+These checks use Flutter's test environment. TalkBack traversal, physical
+device behavior, full keyboard traversal and a complete contrast audit remain
+pending for the team.

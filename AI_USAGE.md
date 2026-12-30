@@ -87,3 +87,15 @@ Each member should review the entries above and complete their own row.
 | Wakgari Eshetu | #19  | Yes | Wakgari Eshetu, 12/22/2026 |
 | Surafel Kassa | #20 | Yes | Surafel Kassa, 12/22/2026 |
 | Tamirat Petros | #17, #18 | Yes | Tamirat Petros, 12/22/2026 |
+
+## Milestone 3 — Tamirat Petros
+
+| Tool | Scope | Level | Use and verification |
+|---|---|---|---|
+| Codex | #25: `.github/workflows/ci.yml` | 3 | Drafted the CI workflow and expanded its functional test selection. GitHub Actions passed after the update. |
+| Codex | #30: `test/integration/`, `lib/features/community/presentation/community_screens.dart`, `.github/workflows/ci.yml`, `backend/Dockerfile`, `backend/.dockerignore`, `backend/README.md`, `docs/PR5_TEST_REPORT.md` | 3 | Drafted integration tests, empty-state messages, the coverage gate, backend test job, demo container files and report. Local analysis, 153 selected Flutter tests and 11 backend tests passed. The backend remains a demo. |
+| Codex | Final follow-up: `test/teacher_accessibility_test.dart`, `lib/features/teacher/presentation/teacher_screens.dart`, `.github/workflows/ci.yml`, `docs/ACCESSIBILITY_CHECKLIST.md`, `docs/PR5_TEST_REPORT.md`, `MILESTONE.md`, `AI_USAGE.md` | 3 | Drafted the accessibility tests and evidence updates. The 360 px / 1.8× test exposed a student dropdown overflow; the selected text was constrained to fix it. The targeted tests passed on rerun, followed by 161 functional tests and 84.83% line coverage. |
+
+Codex also assisted with PR review and interpreting the course rubric. The
+generated drafts and changes are recorded at level 3. Tamirat should confirm
+the scope, personally review the work and add his own signature and date.
