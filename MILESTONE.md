@@ -140,3 +140,74 @@ Android attendance force-stop and relaunch: passed
 These results precede the latest main integration and need a final rerun.
 See [coverage](docs/TEST_COVERAGE.md) and
 [live REST output](docs/verification/rest-live.txt).
+
+---
+
+## Final Milestone (Release Preparation — `docs/final`)
+
+### Done
+
+- **Core app & architecture:** 12 role-aware screens across Parent, Teacher, School Leader, and Admin roles using Riverpod, GoRouter, Freezed models, and repository interfaces (`SchoolDataRepository`, `AuthRepository`, `StudentRepository`, `MessagingRepository`).
+- **Data sources & flavours:** Local JSON snapshot persistence, REST client + Express/SQLite backend (`backend/`), Firebase Auth + Cloud Firestore repositories with `firestore.rules`, and `development` / `production` Android flavours (`PR #26`) with a fail-fast `StateError` guard in `production`.
+- **Camera QR check-in:** Real camera QR scanning with `mobile_scanner` and `permission_handler` plus manual student dropdown fallback (`PR #27`).
+- **AI term summary:** Opt-in parent consent flow, server-side Gemini call in `backend/src/ai_summary.js` (keeping `GEMINI_API_KEY` off the client), and safe local fallback (`PR #29`).
+- **CI & integration tests:** GitHub Actions workflow (`.github/workflows/ci.yml`) running `flutter analyze --fatal-infos`, functional tests with a 60% LCOV coverage gate, and `backend` `npm test` (`PR #25`, `PR #30`).
+- **Release & docs (`docs/final`):** Configured Android release signing (`android/app/build.gradle.kts` + gitignored `android/key.properties` + external `~/parentlink.jks`), replaced the default Android launcher icon and splash screen with the ParentLink logo, added `RELEASE.md` (`1.0.0+1`) and `DECISIONS.md`, and updated `PRIVACY.md` for camera usage.
+
+### Not done / pending
+
+- **Real user test (`USER_TEST.md`):** Still a draft template; pending Surafel's physical-device testing session with a real participant.
+- **App screenshots (`README.md`):** Real app screenshots are not yet committed; pending Wakgari.
+- **Firestore emulator rules test:** `test/features/firebase/firestore_security_rules_test.dart` passes 2 static/fake checks, while the emulator-backed test skips without `FIRESTORE_EMULATOR_HOST`; pending Tamirat's emulator run.
+- **Final accessibility & AI declarations:** TalkBack / full-device accessibility pass (`docs/ACCESSIBILITY_CHECKLIST.md`) and Milestone 3 / PR #25–#30 confirmations in `AI_USAGE.md` remain pending for all members.
+- **Release merge & device install:** Pending PR review/merge into `main`, production APK build with live `--dart-define` settings, and physical-device install check.
+
+### Everyone's PRs and reviews (PRs #1–#30)
+
+Verified from GitHub PR history on `yeamlakfiseha/school_parent_communication`:
+
+| Member | Merged PRs authored | Submitted reviews |
+|---|---|---|
+| Yeamlak Fiseha (`yeamlakfiseha`) | #1, #2, #3, #4, #5, #10, #16, #21, #24, #26 | #13, #17, #19 (2×), #22, #27 |
+| Tamirat Petros (`Tamirat-Petros`) | #6, #14, #17, #18, #22, #25, #30 | #2, #3 (2×), #16 (changes requested), #26 |
+| Wakgari Eshetu (`Wakgari-Eshetu`) | #9, #13, #19, #29 (closed #28) | #1, #2, #3, #14, #16, #18, #20, #21, #24, #25, #30 |
+| Surafel Kassa (`Surafel750`) | #8, #20, #27 | #1, #2, #10, #17, #18 |
+
+### Final self-score
+
+| Area | Score | Notes |
+|---|---:|---|
+| Core features, flavours, QR camera & AI summary | 3/3 | All planned features implemented behind repository/service interfaces with safe fallbacks. |
+| Release signing, icon/splash & documentation | 2/2 | Release keystore config, custom Android icon/splash, `RELEASE.md`, `DECISIONS.md`, and `PRIVACY.md` camera section complete. |
+| Automated tests, CI & coverage | 2/2 | 153 Flutter CI tests pass (84.88% LCOV line coverage) and 11/11 backend tests pass. |
+| Team evidence & device verification | 1/3 pending | Pending real `USER_TEST.md`, app screenshots, Firestore emulator run, TalkBack pass, and PR #25–#30 `AI_USAGE.md` sign-offs. |
+| **Total** | **8/10** | Provisional until teammate evidence and final device install check are completed. |
+
+### One improvement
+
+Complete a live end-to-end verification pass on a physical Android device against a deployed production backend (with Firestore emulator/rules verification, TalkBack traversal, real user testing, and real screenshots) before distributing the signed `1.0.0+1` APK.
+
+### Coverage, analyze, and test output
+
+Run on `docs/final`:
+
+- **Flutter CI test suite (`flutter test --coverage --no-pub ...`):**
+  ```text
+  +153: All tests passed!
+  Line coverage: 84.88% (3144/3704)
+  ```
+- **Firestore rules test (`flutter test --no-pub test/features/firebase/firestore_security_rules_test.dart`):**
+  ```text
+  +2 ~1: 1 skipped test.
+  +2 ~1: All other tests passed!
+  ```
+  *(1 emulator-dependent test skipped because `FIRESTORE_EMULATOR_HOST` was not set.)*
+- **Backend tests (`cd backend && npm test`):**
+  ```text
+  ℹ tests 11
+  ℹ pass 11
+  ℹ fail 0
+  ```
+- **Flutter analyzer (`flutter analyze --fatal-infos --no-pub`):**
+  - On local Flutter `3.52.0-1.0.pre-388` (Dart `3.15.0`): exited 1 with 43 `deprecated_member_use` info notices for `package:flutter/material.dart` (deprecated after `v3.47.0-0.0.pre`).
+  - CI (`.github/workflows/ci.yml`) pins Flutter `3.47.7`, where `flutter analyze --fatal-infos` passes with `No issues found` (see `docs/PR5_TEST_REPORT.md`).
