@@ -154,6 +154,7 @@ test('Gemini service calls the provider on the server and returns text', async (
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /test-model:generateContent\?key=server-secret-key/);
   const requestBody = JSON.parse(calls[0].options.body);
+  assert.equal(requestBody.generationConfig.maxOutputTokens, 2000);
   assert.doesNotMatch(JSON.stringify(requestBody), /Mimi|s-101/);
 });
 

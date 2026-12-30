@@ -55,7 +55,7 @@ preserve the file and do not reseed it.
 | `SCHOOL_DB_PATH` | `backend/data/school.sqlite` | SQLite file path, relative to the current directory if supplied, or `:memory:` |
 | `SEED_DEMO_DATA` | enabled | Set to `false` to create an empty database on first start |
 | `GEMINI_API_KEY` (or `AI_API_KEY`) | empty | Server-only AI provider key. Never put it in the app or repository. Without it `/api/term-summary` returns 503. |
-| `AI_MODEL` | `gemini-2.0-flash` | Hosted model used for the term summary |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Hosted model used for the term summary |
 | `AI_TIMEOUT_MS` | `8000` | Wait before `/api/term-summary` returns 504 `slow` |
 | `AI_BASE_URL` | Gemini v1beta URL | Override for a proxy or test server |
 

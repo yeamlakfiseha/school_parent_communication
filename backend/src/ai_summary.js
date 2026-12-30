@@ -12,7 +12,7 @@ const SYSTEM_PROMPT =
   'disciplinary advice. Do not call this an official school report.';
 
 const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const DEFAULT_MODEL = 'gemini-2.0-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export class AiSummaryError extends Error {
   constructor(code, message, status) {
@@ -145,7 +145,7 @@ export function createGeminiSummaryService({
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text: buildTermSummaryPrompt(input) }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 300 },
+            generationConfig: { temperature: 0.2, maxOutputTokens: 2000 },
           }),
           signal: AbortSignal.timeout(timeoutMs),
         });

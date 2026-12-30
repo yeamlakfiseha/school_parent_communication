@@ -97,7 +97,7 @@ Server environment variables (set in the server shell, never committed):
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` (or `AI_API_KEY`) | empty | AI provider key. Without it the endpoint returns 503 `unavailable`. |
-| `AI_MODEL` | `gemini-2.0-flash` | Hosted model name. |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Hosted model name. |
 | `AI_TIMEOUT_MS` | `8000` | Server wait before it returns 504 `slow`. |
 | `AI_BASE_URL` | Gemini v1beta URL | Override for a proxy or test server. |
 
