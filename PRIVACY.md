@@ -47,3 +47,13 @@ only on the Teacher Check-In/Out screen to scan student ID QR codes (such as
 - Camera frames are processed locally on-device by `mobile_scanner` solely to
   decode the QR payload; the app does not capture, store, or upload photos or
   video.
+
+## Data-safety table
+
+| Data type | Collected / processed | Purpose | Shared externally | Stored & retention |
+|---|---|---|---|---|
+| Account & role (`email`, `uid`, `role`) | When signing in (demo, REST, or Firebase Auth) | Role-based routing and access control | Firebase Auth (when Firebase flavour/config is active) | In-memory session; Firebase Auth when enabled |
+| School records (attendance, grades, behavior, check-in/out, announcements, schedule) | Entered by teachers/leaders or loaded from demo/REST/Firestore | Display and update student/school records | Configured REST backend or Cloud Firestore only | Local JSON snapshot on device, SQLite/JSON in dev REST backend, or Firestore |
+| Parent–teacher messages | Sent in the Messaging screens | Parent–teacher communication | Configured REST backend or Cloud Firestore only | In-memory/local snapshot, REST store, or Firestore |
+| Camera frames (QR check-in) | Only when teacher enables camera on Check-In/Out | Decode student ID QR code locally | Never shared or uploaded | Not saved; discarded immediately after decoding |
+| Anonymous term metrics (term name, attendance counts, subject scores, behavior text/severity) | Only when parent enables AI Term Summary and confirms disclosure | Generate draft term summary | Sent to our backend (`backend/src/ai_summary.js`), which calls Gemini | Confirmed summaries stay in memory for the current app session only |

@@ -158,6 +158,25 @@ See [coverage](docs/TEST_COVERAGE.md), [release checks](docs/RELEASE_CHECKLIST.m
 and [milestone evidence](MILESTONE.md). The Firebase emulator and live REST
 checks are recorded separately from the Flutter fake-based tests.
 
+## Architecture
+
+ParentLink uses a feature-first layout (`lib/core/` and `lib/features/<feature>/{domain,data,presentation}/`) with Riverpod providers, `go_router` navigation, Freezed immutable models, and repository/service interfaces:
+
+```mermaid
+flowchart TD
+    UI["Role Screens (Parent, Teacher, Leader, Admin)"] --> Providers["Riverpod Providers (State & DI)"]
+    Providers --> RepoIfaces["Repository & Service Interfaces"]
+    RepoIfaces --> Local["Local JSON Snapshot"]
+    RepoIfaces --> Rest["REST Client -> Express / SQLite Backend"]
+    RepoIfaces --> Firebase["Firebase Auth & Cloud Firestore"]
+    RepoIfaces --> Camera["On-Device Camera (mobile_scanner)"]
+    Rest --> Gemini["Server-Side Gemini AI Summary"]
+```
+
+## Screenshots
+
+*(Real app screenshots to be added by Wakgari before final tag.)*
+
 Run the AI summary tests with:
 
 ```sh

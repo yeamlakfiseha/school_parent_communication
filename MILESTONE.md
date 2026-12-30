@@ -183,6 +183,24 @@ Verified from GitHub PR history on `yeamlakfiseha/school_parent_communication`:
 | Team evidence & device verification | 1/3 pending | Pending real `USER_TEST.md`, app screenshots, Firestore emulator run, TalkBack pass, and PR #25–#30 `AI_USAGE.md` sign-offs. |
 | **Total** | **8/10** | Provisional until teammate evidence and final device install check are completed. |
 
+### Rubric self-score (100 points)
+
+Scored against the course final rubric (`rubric.md`):
+
+| Area | Max | Level | Score | Evidence |
+|---|---:|---:|---:|---|
+| Functionality | 20 | 4 | 20 | All role workflows, empty states, offline/error messages, and invalid input guards run without crashes. |
+| Architecture and code quality | 15 | 4 | 15 | Feature-first folders, Riverpod state/DI, Freezed models, repository interfaces, and `flutter analyze --fatal-infos` clean on CI Flutter `3.47.7`. |
+| Data and backend | 15 | 3 | 11.25 | Local persistence, REST, and Firebase sources are behind interfaces with loading/error/empty states; emulator-backed Firestore rules run is pending. |
+| Testing | 15 | 4 | 15 | 153 Flutter tests pass in CI with 84.88% line coverage (≥ 60% gate) and 11/11 backend tests pass. |
+| Device feature | 5 | 4 | 5 | Camera QR scanner handles every permission outcome with a distinct message and manual fallback behind `CameraScannerService` with fake tests. |
+| AI feature | 5 | 4 | 5 | AI term summary enforces consent, disclosure, user confirmation, and slow/refused/wrong fallbacks behind `TermSummaryService` with fake and backend tests. |
+| User experience and accessibility | 10 | 3 | 7.5 | Theme, 360px/900px layouts, semantics labels, and contrast checks pass in widget tests; full TalkBack/device pass is pending. |
+| Documentation | 5 | 3 | 3.75 | `README.md` (with architecture diagram), `DECISIONS.md`, and `AI_USAGE.md` are present; real app screenshots and PR #25–#30 `AI_USAGE.md` sign-offs are pending. |
+| Process | 5 | 3 | 3.75 | Merge commits and PRs are used throughout; PR #31 review will complete every member's final-milestone review requirement. |
+| Release | 5 | 3 | 3.75 | `development`/`production` flavours, version `1.0.0+1`, signing config, custom icon/splash, and `PRIVACY.md` data-safety table are in place; signed APK attachment to `final` tag is pending merge. |
+| **Total** | **100** | — | **90.0** | **Provisional self-score pending teammate items, emulator run, and `final` tag APK.** |
+
 ### One improvement
 
 Complete a live end-to-end verification pass on a physical Android device against a deployed production backend (with Firestore emulator/rules verification, TalkBack traversal, real user testing, and real screenshots) before distributing the signed `1.0.0+1` APK.
