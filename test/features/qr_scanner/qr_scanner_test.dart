@@ -140,6 +140,21 @@ void main() {
           (await container.read(schoolDataProvider.future)).checkInOut.length;
       expect(afterCount, beforeCount + 1);
       expect(find.text('Check-in recorded for Dawit Tadesse.'), findsWidgets);
+
+      // Switching to Check out allows scanning the same QR code again.
+      await tester.drag(find.byType(ListView), const Offset(0, -350));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check out'));
+      await tester.pumpAndSettle();
+
+      triggerScan?.call('parentlink:student:s-102');
+      await tester.pumpAndSettle();
+
+      final records =
+          (await container.read(schoolDataProvider.future)).checkInOut;
+      expect(records.length, beforeCount + 2);
+      expect(records.last.checkedIn, isFalse);
+      expect(find.text('Check-out recorded for Dawit Tadesse.'), findsWidgets);
     });
 
     testWidgets('shows feedback for unrecognized QR code', (tester) async {
@@ -192,7 +207,7 @@ void main() {
     });
 
     testWidgets(
-      'permanentlyDenied outcome shows message and opens app settings',
+      'permanentlyDenied outcome shows message, opens settings, and checks again',
       (tester) async {
         final fakeCamera = _FakeCameraScannerService(
           CameraPermissionOutcome.permanentlyDenied,
@@ -211,6 +226,13 @@ void main() {
         await tester.tap(find.text('Open settings'));
         await tester.pumpAndSettle();
         expect(fakeCamera.openSettingsCalls, 1);
+
+        // Simulate user enabling camera in Settings and tapping "Check again".
+        fakeCamera.outcome = CameraPermissionOutcome.granted;
+        await tester.tap(find.text('Check again'));
+        await tester.pumpAndSettle();
+        expect(fakeCamera.requestCalls, 2);
+        expect(find.byKey(const Key('fake-camera-preview')), findsOneWidget);
       },
     );
 

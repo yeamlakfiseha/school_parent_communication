@@ -485,6 +485,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
+        _lastScannedRaw = null;
         _scanFeedback = 'Could not save check-in record for $studentName.';
       });
       _showMessage(context, 'Could not save check-in record.');
@@ -605,6 +606,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Enable camera'),
           ),
+        if (outcome == CameraPermissionOutcome.permanentlyDenied)
+          TextButton(
+            onPressed: _requestCamera,
+            child: const Text('Check again'),
+          ),
       ],
     );
   }
@@ -678,8 +684,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                       ButtonSegment(value: false, label: Text('Check out')),
                     ],
                     selected: {_checkedIn},
-                    onSelectionChanged: (value) =>
-                        setState(() => _checkedIn = value.first),
+                    onSelectionChanged: (value) => setState(() {
+                      _checkedIn = value.first;
+                      _lastScannedRaw = null;
+                    }),
                     showSelectedIcon: false,
                   ),
                   const SizedBox(height: 18),
