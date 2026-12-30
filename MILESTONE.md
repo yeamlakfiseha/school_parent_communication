@@ -229,3 +229,13 @@ Run on `docs/final`:
 - **Flutter analyzer (`flutter analyze --fatal-infos --no-pub`):**
   - On local Flutter `3.52.0-1.0.pre-388` (Dart `3.15.0`): exited 1 with 43 `deprecated_member_use` info notices for `package:flutter/material.dart` (deprecated after `v3.47.0-0.0.pre`).
   - CI (`.github/workflows/ci.yml`) pins Flutter `3.47.7`, where `flutter analyze --fatal-infos` passes with `No issues found` (see `docs/PR5_TEST_REPORT.md`).
+
+### Final testing follow-up
+
+The merged main CI run passed both Flutter and backend jobs. The functional
+state evidence and remaining production limitations are recorded in
+[the PR 5 report](docs/PR5_TEST_REPORT.md). Teacher report entry was checked at
+360 px and 900 px with large text, and a dropdown overflow was fixed. See the
+[accessibility checklist](docs/ACCESSIBILITY_CHECKLIST.md) for the scope of
+those checks. Firestore rules verification, production hosting and full
+device accessibility checks remain pending.
