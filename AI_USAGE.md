@@ -87,3 +87,19 @@ Each member should review the entries above and complete their own row.
 | Wakgari Eshetu | #19  | Yes | Wakgari Eshetu, 12/22/2026 |
 | Surafel Kassa | #20 | Yes | Surafel Kassa, 12/22/2026 |
 | Tamirat Petros | #17, #18 | Yes | Tamirat Petros, 12/22/2026 |
+
+## Milestone 3 — final work declarations
+
+These entries document the AI use reported for the final testing, release, and
+documentation work. Each member must review their own entry and add or confirm
+their signature and date before submission.
+
+| Member | PRs / work | Actual AI use | What the member personally changed or verified | Signature and date |
+|---|---|---|---|---|
+| Tamirat Petros | PRs #25 and #30; testing, CI, backend evidence, `docs/PR5_TEST_REPORT.md`, `MILESTONE.md`, and `.github/workflows/ci.yml` | In the first PR, used AI to understand the task and explain what was expected. In the second PR, used AI to review the work and suggest improvements or edits to the files. | Personally reviewed the suggested changes, updated the testing and CI evidence, and verified the reported analysis, Flutter test, backend test, and coverage results. | Tamirat to confirm: __________ |
+| Surafel Kassa | PRs #20 and #27; messaging and QR camera work, plus `USER_TEST.md` | Used AI to explain parts of the task that were unclear, as recorded in the earlier declaration. | Personally implemented and verified the messaging/QR work and supplied the real-user QR check-in test report and retest result. | Surafel to confirm: __________ |
+| Yeamlak Fiseha | PRs #24 and #31; final release, Firebase setup, documentation, and integration | Completed the first PR independently while using AI to explain the task. For the second edit, used AI to review the work and made edits based on that review. | Personally reviewed the suggestions, made the final release and Firebase/documentation changes, and verified the local configuration and available CI evidence. | Yeamlak to confirm: __________ |
+
+All three members confirm that they did not enter passwords, private keys, or
+other sensitive personal data into an AI tool: **each member must confirm this
+for themselves before submission**.

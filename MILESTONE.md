@@ -160,7 +160,7 @@ See [coverage](docs/TEST_COVERAGE.md) and
 - **App screenshots (`README.md`):** Real app screenshots are not yet committed; pending Wakgari.
 - **Firestore emulator rules test:** `test/features/firebase/firestore_security_rules_test.dart` passes 2 static/fake checks, while the emulator-backed test skips without `FIRESTORE_EMULATOR_HOST`; pending Tamirat's emulator run.
 - **Final accessibility & AI declarations:** TalkBack / full-device accessibility pass (`docs/ACCESSIBILITY_CHECKLIST.md`) and Milestone 3 / PR #25–#30 confirmations in `AI_USAGE.md` remain pending for all members.
-- **Release merge & device install:** Pending PR review/merge into `main`, production APK build with live `--dart-define` settings, and physical-device install check.
+- **Release merge & device install:** PR #31 is merged and the signed production APK was built and APK-signature verified locally with the live Firebase `--dart-define` configuration; physical-device installation and main-flow verification remain pending.
 
 ### Everyone's PRs and reviews (PRs #1–#30)
 
