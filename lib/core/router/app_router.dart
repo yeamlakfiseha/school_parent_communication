@@ -10,7 +10,7 @@ import '../../features/community/presentation/community_screens.dart';
 import '../../features/leadership/presentation/leadership_screens.dart';
 import '../../features/messaging/presentation/chat_screen.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
-import '../../features/parent/presentation/parent_screens.dart';
+import '../../features/ai_summary/presentation/term_summary_screen.dart';
 import '../../features/parent/presentation/parent_home_screen.dart';
 import '../../features/parent/presentation/child_detail_screen.dart';
 import '../../features/teacher/presentation/teacher_screens.dart';
