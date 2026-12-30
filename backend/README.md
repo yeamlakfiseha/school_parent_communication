@@ -24,6 +24,7 @@ The start command runs `node src/server.js`. The default address is
 | GET | `/health` | Checks the database and returns status, or HTTP 503 |
 | GET | `/api/school-data` | Returns the six lists consumed by Flutter, or HTTP 503 |
 | POST | `/api/school-data` | Validates and atomically replaces the six lists |
+| POST | `/api/term-summary` | Calls the AI provider with anonymous records and returns `{summary}` or an error code |
 
 The Flutter client sends a complete snapshot on save. POST replaces all six
 collections, including removing records omitted from the snapshot. Invalid
@@ -53,6 +54,10 @@ preserve the file and do not reseed it.
 | `HOST` | `127.0.0.1` | Bind address |
 | `SCHOOL_DB_PATH` | `backend/data/school.sqlite` | SQLite file path, relative to the current directory if supplied, or `:memory:` |
 | `SEED_DEMO_DATA` | enabled | Set to `false` to create an empty database on first start |
+| `GEMINI_API_KEY` (or `AI_API_KEY`) | empty | Server-only AI provider key. Never put it in the app or repository. Without it `/api/term-summary` returns 503. |
+| `AI_MODEL` | `gemini-2.0-flash` | Hosted model used for the term summary |
+| `AI_TIMEOUT_MS` | `8000` | Wait before `/api/term-summary` returns 504 `slow` |
+| `AI_BASE_URL` | Gemini v1beta URL | Override for a proxy or test server |
 
 Set variables in your shell before starting. No credentials or external
 database service are required. Database files and `.env` are ignored by Git.
@@ -81,4 +86,7 @@ npm test
 ```
 
 The tests exercise the HTTP response, health check, empty data, persistence,
-unavailable database, successful writes and rejected invalid writes.
+unavailable database, successful writes and rejected invalid writes. The
+AI summary tests use an injected fake AI service and fake fetch; they check
+success, validation, refused/slow/invalid/unavailable responses and that the
+provider key stays on the server. See [AI_FEATURE.md](../AI_FEATURE.md).

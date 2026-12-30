@@ -28,6 +28,7 @@ jobs:
           test/messaging_test.dart
           test/core/network/api_client_test.dart
           test/features/firebase/firestore_repositories_test.dart
+          test/features/ai_summary
           test/features/parent
           test/features/repositories
           test/features/students

@@ -3,6 +3,77 @@
 ParentLink is a Flutter school–parent communication demo with role-based
 screens for parents, teachers, school leaders and administrators.
 
+## Features
+
+- **Parent:** sign in, see only linked children, open child detail tabs
+  (attendance, grades, behavior, check-in/out), read announcements and the
+  school schedule, and message the teacher.
+- **Parent AI term summary (story 8):** generate a plain-language summary
+  through our own server, with explicit consent and disclosure, a review and
+  confirm step, and clear slow, refused, wrong and unavailable states. A local
+  template summary is always available without AI. See [AI_FEATURE.md](AI_FEATURE.md).
+- **Teacher:** class list and attendance marking, camera QR check-in/check-out
+  with permission handling and manual fallback, grade and behavior entry, and
+  messages.
+- **School leader:** school overview reports by class and ability to post
+  announcements and schedule items.
+- **App administrator:** workspace status and user management.
+- **Data and services:** Firebase Auth and Firestore repositories, REST school
+  data through a shared `ApiClient`, a local JSON snapshot for offline demo
+  use, and an Express/SQLite demo backend. Role checks, loading, empty, error
+  and retry states are covered by automated tests.
+
+## Screenshots
+
+| Login | Child detail | Mark attendance | Chat |
+|---|---|---|---|
+| ![Login](docs/sketches/login.png) | ![Child detail](docs/sketches/child-detail.png) | ![Mark attendance](docs/sketches/mark-attendance.png) | ![Chat](docs/sketches/chat.png) |
+
+## Architecture
+
+```mermaid
+flowchart TD
+  subgraph Phone["Flutter app (Android first)"]
+    UI["Screens and widgets"]
+    State["Riverpod providers"]
+    Contracts["SchoolRepository and TermSummaryService interfaces"]
+    Local[("Local JSON snapshot")]
+    Fake["FakeTermSummaryService (tests)"]
+  end
+
+  subgraph Firebase["Firebase"]
+    Auth["Firebase Auth"]
+    Firestore[("Cloud Firestore")]
+  end
+
+  subgraph Server["Express REST backend (our server)"]
+    DataApi["GET/POST /api/school-data"]
+    SummaryApi["POST /api/term-summary"]
+    Db[("SQLite demo database")]
+    AiClient["Server-side AI client"]
+  end
+
+  Provider["Hosted AI provider (for example Gemini)"]
+
+  UI --> State
+  State --> Contracts
+  Contracts --> Local
+  Contracts --> Firestore
+  State --> Auth
+  Contracts --> DataApi
+  DataApi --> Db
+  Contracts --> SummaryApi
+  SummaryApi --> AiClient
+  AiClient --> Provider
+  State -. tests .-> Fake
+```
+
+The AI provider key exists only on the server (`GEMINI_API_KEY` in the server
+environment). It is never in the Flutter app, Dart defines or the repository.
+The app sends anonymous school records to `/api/term-summary`; the server adds
+the key and calls the AI provider. See [AI_FEATURE.md](AI_FEATURE.md) for the
+full data, consent and error flow.
+
 ## Setup
 
 Install Flutter 3.47.7 and run `flutter doctor`. From the repository root run
@@ -33,6 +104,10 @@ Start the local test server for `development` with `cd backend`, `npm ci`,
 ```sh
 flutter run --flavor development
 ```
+
+To turn on the real AI summary locally, set `GEMINI_API_KEY` in the backend
+shell before `npm start`. Without a key the backend answers `503` and the app
+offers the local template summary. See [AI_FEATURE.md](AI_FEATURE.md).
 
 For `production`, pass your real Firebase or REST configuration (then open the
 built app and verify data loads), for example:
@@ -65,11 +140,11 @@ accounts use `parent@parentlink.test`, `teacher@parentlink.test`,
 
 - **Local** saves a versioned snapshot in application storage. Restart the
   app to restore it.
-- **REST** uses GET and POST `/api/school-data`. Start the local Express and
-  SQLite demo with `cd backend`, `npm ci`, `npm start`. See
-  [backend setup](backend/README.md) and [REST details](docs/rest-api.md).
-  On Android, use a backend URL reachable from the device. Local HTTP may be
-  restricted by the platform.
+- **REST** uses GET and POST `/api/school-data` plus POST `/api/term-summary`.
+  Start the local Express and SQLite demo with `cd backend`, `npm ci`,
+  `npm start`. See [backend setup](backend/README.md) and
+  [REST details](docs/rest-api.md). On Android, use a backend URL reachable
+  from the device. Local HTTP may be restricted by the platform.
 - **Firebase** uses Authentication and Cloud Firestore. Supply project
   options through Dart defines. See [Firebase setup](docs/firebase-setup.md)
   for emulator configuration, collections and rules.
@@ -82,3 +157,9 @@ on loopback. Firebase requires a configured project or emulators.
 See [coverage](docs/TEST_COVERAGE.md), [release checks](docs/RELEASE_CHECKLIST.md)
 and [milestone evidence](MILESTONE.md). The Firebase emulator and live REST
 checks are recorded separately from the Flutter fake-based tests.
+
+Run the AI summary tests with:
+
+```sh
+flutter test test/features/ai_summary
+```
