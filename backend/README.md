@@ -63,6 +63,20 @@ Set variables in your shell before starting. No credentials or external
 database service are required. Database files and `.env` are ignored by Git.
 The server does not automatically load `.env`.
 
+## Container for synthetic demonstrations
+
+From `backend`, build and run the container locally with a persistent volume.
+
+```sh
+docker build -t parentlink-demo .
+docker run --rm -p 127.0.0.1:3000:3000 -v parentlink-demo-data:/data parentlink-demo
+```
+
+Check `http://127.0.0.1:3000/health` and `/api/school-data`. The volume keeps
+the SQLite database across container restarts. This container is for synthetic
+demonstrations only. The current backend is a local demo and is not ready for
+production student data. A production deployment and its URL remain pending.
+
 ## Flutter verification
 
 On the branch containing the REST client, start the app with
