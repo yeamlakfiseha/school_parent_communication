@@ -13,7 +13,8 @@ plugins {
 
 android {
     namespace = "com.example.parentlink"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android requires Android SDK 37 or newer.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

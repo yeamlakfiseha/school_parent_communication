@@ -25,17 +25,9 @@ screens for parents, teachers, school leaders and administrators.
 
 ## Screenshots
 
-Screenshots below were captured from a development-flavour build on Android 13
-(TECNO KJ6) using fictional demo records. See `docs/screenshots/` for the
-image files.
-
-| Login | Parent home (child status) | Teacher attendance | QR check-in |
+| Login | Child detail | Mark attendance | Chat |
 |---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Parent home](docs/screenshots/parent-home.png) | ![Teacher attendance](docs/screenshots/teacher-attendance.png) | ![QR check-in](docs/screenshots/qr-check-in.png) |
-
-| AI term summary | School announcements |
-|---|---|
-| ![AI term summary](docs/screenshots/ai-term-summary.png) | ![School announcements](docs/screenshots/announcements.png) |
+| ![Login](docs/sketches/login.png) | ![Child detail](docs/sketches/child-detail.png) | ![Mark attendance](docs/sketches/mark-attendance.png) | ![Chat](docs/sketches/chat.png) |
 
 ## Architecture
 
@@ -111,6 +103,40 @@ Start the local test server for `development` with `cd backend`, `npm ci`,
 
 ```sh
 flutter run --flavor development
+```
+
+### Run on a physical Android phone over USB
+
+The development defaults use `10.0.2.2`, which is reserved for the Android
+emulator. For a physical Android phone, enable USB debugging, connect and
+authorize the phone, install backend dependencies once, then run:
+
+```sh
+cd backend
+npm ci
+cd ..
+tool/run_phone.sh
+```
+
+`tool/run_phone.sh` starts the synthetic backend on loopback, runs
+`adb reverse tcp:3000 tcp:3000`, and launches the development flavour with
+`http://127.0.0.1:3000`. It does not expose the unauthenticated demo backend to
+the local network. Stop the app with `q` or `Ctrl+C`; the script removes the
+USB port forwarding and stops the temporary backend.
+
+For wireless testing, keep the backend on a trusted private network only:
+
+```sh
+cd backend
+HOST=0.0.0.0 npm start
+```
+
+Then run Flutter with the computer's LAN address:
+
+```sh
+flutter run --flavor development \
+  --dart-define=USE_REST_API=true \
+  --dart-define=API_BASE_URL=http://YOUR_COMPUTER_LAN_IP:3000
 ```
 
 To turn on the real AI summary locally, set `GEMINI_API_KEY` in the backend
